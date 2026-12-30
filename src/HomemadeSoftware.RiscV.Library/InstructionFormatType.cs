@@ -4,7 +4,7 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public enum InstructionFormatTypes
+    public enum InstructionFormatType
     {
         Register,
 

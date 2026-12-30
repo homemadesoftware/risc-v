@@ -4,12 +4,13 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public class ImmediateOperation : BaseOperation
+    public class LoadUpperImmediateInstruction
     {
         private readonly byte destinationRegister;
-        private readonly byte immediateValue;
 
-        public ImmediateOperation(byte destinationRegister, byte immediateValue, byte funct3, ushort funct7) : base(funct3, funct7)
+        private readonly UInt32 immediateValue;
+
+        public LoadUpperImmediateInstruction(byte destinationRegister, UInt32 immediateValue)
         {
             this.destinationRegister = destinationRegister;
             this.immediateValue = immediateValue;

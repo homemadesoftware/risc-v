@@ -8,9 +8,9 @@ namespace HomemadeSoftware.RiscV.Library
     public class Rv32Decoder
     {
         private const UInt32 opcodeMask = 0x7f;
-        private readonly HashSet<OpcodeTypes> definedOpcodes= [.. Enum.GetValues<OpcodeTypes>()];
+        private readonly HashSet<OpcodeType> definedOpcodes= [.. Enum.GetValues<OpcodeType>()];
 
-        internal OpcodeTypes ExtractOpcodeType(UInt32 instruction)
+        internal OpcodeType ExtractOpcodeType(UInt32 instruction)
         {
             // LSB two bits should be 11
             const byte op01 = 0b11;
@@ -28,7 +28,7 @@ namespace HomemadeSoftware.RiscV.Library
 
             // Finally extract the bits 0-6 (even tho 0-1 are always 1's)
             const byte op0123456 = 0b1111111;
-            var opcode = (OpcodeTypes)(instruction & op0123456);
+            var opcode = (OpcodeType)(instruction & op0123456);
             if (!definedOpcodes.Contains(opcode))
             {
                 throw new InvalidRv32InstructonException("Parsed opcode is not a supported opcode");
@@ -66,39 +66,39 @@ namespace HomemadeSoftware.RiscV.Library
             return (UInt16)((instruction & rs25to31) >> 25);
         }
 
-        internal InstructionFormatTypes GetFormatType(OpcodeTypes opcodeType)
+        internal InstructionFormatType GetFormatType(OpcodeType opcodeType)
         {
             switch (opcodeType)
             {
-                case OpcodeTypes.Load:
-                case OpcodeTypes.MemoryFence:
-                case OpcodeTypes.ImmediateOperation:
-                case OpcodeTypes.JumpAndLinkRegister:
-                case OpcodeTypes.System:
-                    return InstructionFormatTypes.Immediate;
+                case OpcodeType.Load:
+                case OpcodeType.MiscellanaousMemory:
+                case OpcodeType.ImmediateOperation:
+                case OpcodeType.JumpAndLinkRegister:
+                case OpcodeType.System:
+                    return InstructionFormatType.Immediate;
 
-                case OpcodeTypes.RegisterOperation:
-                    return InstructionFormatTypes.Register;
+                case OpcodeType.RegisterOperation:
+                    return InstructionFormatType.Register;
 
-                case OpcodeTypes.Store:
-                    return InstructionFormatTypes.Store;
+                case OpcodeType.Store:
+                    return InstructionFormatType.Store;
 
-                case OpcodeTypes.Branch:
-                    return InstructionFormatTypes.Branch;
+                case OpcodeType.Branch:
+                    return InstructionFormatType.Branch;
 
-                case OpcodeTypes.LoadUpper:
-                case OpcodeTypes.AddUpperToPc:
-                    return InstructionFormatTypes.UpperItermediate;
+                case OpcodeType.LoadUpper:
+                case OpcodeType.AddUpperImmediatgeToPc:
+                    return InstructionFormatType.UpperItermediate;
 
-                case OpcodeTypes.JumpAndLink:
-                    return InstructionFormatTypes.Jump;
+                case OpcodeType.JumpAndLink:
+                    return InstructionFormatType.Jump;
 
                 default:
                     throw new InvalidRv32InstructonException("Unable to determine format type");
             }
         }
 
-        internal UInt16 ExtractImmediate(UInt32 instruction, InstructionFormatTypes formatType)
+        internal UInt16 ExtractImmediate(UInt32 instruction, InstructionFormatType formatType)
         {
             /*
                 I	imm[11:0] = inst[31:20]
@@ -124,14 +124,14 @@ namespace HomemadeSoftware.RiscV.Library
             const UInt32 bits20to31 = 0;
             switch (formatType)
             {
-                case InstructionFormatTypes.Immediate:
+                case InstructionFormatType.Immediate:
                     return (UInt16)((instruction & bits20to31) >> 20);
 
                 default:
-                case InstructionFormatTypes.Store:
-                case InstructionFormatTypes.Branch:
-                case InstructionFormatTypes.UpperItermediate:
-                case InstructionFormatTypes.Jump:
+                case InstructionFormatType.Store:
+                case InstructionFormatType.Branch:
+                case InstructionFormatType.UpperItermediate:
+                case InstructionFormatType.Jump:
                     throw new InvalidRv32InstructonException("Not handled yet");
             }
         }

@@ -4,13 +4,13 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public class BaseOperation
+    public class OperationBase
     {
         protected readonly bool bit5set;
 
         protected const byte mask5 = 0b0100000;
 
-        public BaseOperation(byte funct3, UInt16 funct7)
+        public OperationBase(byte funct3, UInt16 funct7)
         {
             OperationType = (OperationTypes)funct3;
             bit5set = ((funct7 & mask5) == mask5);
