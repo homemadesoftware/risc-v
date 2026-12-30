@@ -8,9 +8,12 @@ namespace HomemadeSoftware.RiscV.Library
     public class Rv32Decoder
     {
         private const UInt32 opcodeMask = 0x7f;
-        private readonly HashSet<OpcodeType> definedOpcodes= [.. Enum.GetValues<OpcodeType>()];
+        static private readonly HashSet<OpcodeType> definedOpcodes= [.. Enum.GetValues<OpcodeType>()];
 
-        internal OpcodeType ExtractOpcodeType(UInt32 instruction)
+
+        
+
+        static internal OpcodeType ExtractOpcodeType(UInt32 instruction)
         {
             // LSB two bits should be 11
             const byte op01 = 0b11;
@@ -36,37 +39,37 @@ namespace HomemadeSoftware.RiscV.Library
             return opcode;
         }
 
-        internal byte ExtractDestinationRegister(UInt32 instruction)
+        static internal byte ExtractDestinationRegister(UInt32 instruction)
         {
             const UInt32 rd7to11 = 0b0000111110000000;
             return (byte)((instruction & rd7to11) >> 7);
         }
 
-        internal byte ExtractFunct3(UInt32 instruction)
+        static internal byte ExtractFunct3(UInt32 instruction)
         {
             const UInt32 rd12to14 = 0b0111000000000000;
             return (byte)((instruction & rd12to14) >> 12);
         }
 
-        internal byte ExtractSourceRegisterOne(UInt32 instruction)
+        static internal byte ExtractSourceRegisterOne(UInt32 instruction)
         {
             const UInt32 rs15to19 = 0b0000011111000000000000000;
             return (byte)((instruction & rs15to19) >> 15);
         }
 
-        internal byte ExtractSourceRegisterTwo(UInt32 instruction)
+        static internal byte ExtractSourceRegisterTwo(UInt32 instruction)
         {
             const UInt32 rs20to24 = 0b1111100000000000000000000;
             return (byte)((instruction & rs20to24) >> 20);
         }
 
-        internal UInt16 ExtractFunct7(UInt32 instruction)
+        static internal UInt16 ExtractFunct7(UInt32 instruction)
         {
             const UInt32 rs25to31 = 0b11111110000000000000000000000000;
             return (UInt16)((instruction & rs25to31) >> 25);
         }
 
-        internal InstructionFormatType GetFormatType(OpcodeType opcodeType)
+        static internal InstructionFormatType GetFormatType(OpcodeType opcodeType)
         {
             switch (opcodeType)
             {
@@ -86,8 +89,8 @@ namespace HomemadeSoftware.RiscV.Library
                 case OpcodeType.Branch:
                     return InstructionFormatType.Branch;
 
-                case OpcodeType.LoadUpper:
-                case OpcodeType.AddUpperImmediatgeToPc:
+                case OpcodeType.LoadUpperImmediate:
+                case OpcodeType.AddUpperImmediateToPc:
                     return InstructionFormatType.UpperItermediate;
 
                 case OpcodeType.JumpAndLink:
@@ -98,7 +101,7 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
-        internal UInt16 ExtractImmediate(UInt32 instruction, InstructionFormatType formatType)
+        static internal UInt16 ExtractImmediate(UInt32 instruction, InstructionFormatType formatType)
         {
             /*
                 I	imm[11:0] = inst[31:20]

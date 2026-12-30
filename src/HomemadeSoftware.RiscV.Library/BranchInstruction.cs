@@ -4,7 +4,7 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public class BranchInstruction
+    public class BranchInstruction : InstructionBase
     {
 
         public BranchInstruction(byte funct3)
@@ -26,19 +26,19 @@ namespace HomemadeSoftware.RiscV.Library
             111 BGEU
          */
 
-        public enum BranchInstructionType
+        public enum BranchInstructionType : byte
         {
-            BranchIfEqual,
+            BranchIfEqual = 0b000,
 
-            BranchIfNotEqual,
+            BranchIfNotEqual = 0b001,
 
-            BranchIfLessThan,
+            BranchIfLessThan = 0b100,
 
-            BranchIfGreaterOrEqual,
+            BranchIfGreaterOrEqual = 0b101,
 
-            BranchIfLessThanUnsigned,
+            BranchIfLessThanUnsigned = 0b110,
 
-            BranchIfGreaterOrEqualUnsigned,
+            BranchIfGreaterOrEqualUnsigned = 0b111,
 
         }
 

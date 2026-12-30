@@ -4,7 +4,7 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public class AddUpperImmediateToPcInstruction
+    public class AddUpperImmediateToPcInstruction : InstructionBase
     {
         private readonly UInt32 immediateValue;
 

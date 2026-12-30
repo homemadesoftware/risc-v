@@ -4,7 +4,7 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public class StoreInstruction
+    public class StoreInstruction : InstructionBase
     {
 
         public StoreInstruction(byte funct3)

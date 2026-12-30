@@ -4,7 +4,7 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public class LoadInstruction
+    public class LoadInstruction : InstructionBase
     {
 
         public LoadInstruction(byte funct3)

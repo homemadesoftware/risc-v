@@ -4,7 +4,7 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public class LoadUpperImmediateInstruction
+    public class LoadUpperImmediateInstruction : InstructionBase
     {
         private readonly byte destinationRegister;
 

@@ -4,7 +4,7 @@ using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
-    public class OperationBase
+    public abstract class OperationBase : InstructionBase
     {
         protected readonly bool bit5set;
 
