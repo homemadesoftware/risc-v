@@ -30,13 +30,13 @@ namespace HomemadeSoftware.RiscV.Library
                     return new ImmediateOperationInstruction(rd, rs1, rs2, funct3, funct7);
 
                 case OpcodeType.Store:
-                    return new StoreInstruction(rs1, rs2, funct3);
+                    return new StoreInstruction(rd, rs1, rs2, funct3, funct7);
 
                 case OpcodeType.Load:
                     return new LoadInstruction(rd, rs1, rs2, funct3, funct7);
 
                 case OpcodeType.Branch:
-                    return new BranchInstruction(rs1, rs2, funct3);
+                    return new BranchInstruction(rd, rs1, rs2, funct3, funct7);
 
                 case OpcodeType.AddUpperImmediateToPc:
                     return new AddUpperImmediateToPcInstruction(rd, rs1, rs2, funct3, funct7);
@@ -49,6 +49,12 @@ namespace HomemadeSoftware.RiscV.Library
 
                 case OpcodeType.JumpAndLink:
                     return new JumpAndLinkInstruction(rd, rs1, rs2, funct3, funct7);
+
+                case OpcodeType.MiscellanaousMemory:
+                    return new MiscellanaousMemoryInstruction(funct3);
+
+                case OpcodeType.System:
+                    return new SystemInstruction(rd, rs1, rs2, funct3, funct7);
 
                 default:
                     throw new InvalidRv32InstructonException("Unsupported OpcodeType");

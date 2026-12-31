@@ -9,7 +9,7 @@ namespace HomemadeSoftware.RiscV.Library
     {
         public MiscellanaousMemoryInstruction(byte funct3)
         {
-
+            InstructionType = (MiscellanaousMemoryInstructionType)funct3;
         }
 
         public MiscellanaousMemoryInstructionType InstructionType { get; init; }

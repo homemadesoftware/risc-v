@@ -8,7 +8,6 @@ namespace HomemadeSoftware.RiscV.Library
     {
         private readonly byte rd;
         private readonly byte rs1;
-        private readonly byte rs2;
         private readonly UInt32 immediate;
 
 
@@ -16,13 +15,8 @@ namespace HomemadeSoftware.RiscV.Library
         {
             this.rd = rd;
             this.rs1 = rs1;
-            this.rs2 = rs2;
-            immediate = (UInt32)BitCopier.SetBits(immediate, 1, 4, rs2, 1);
-            immediate = (UInt32)BitCopier.SetBits(immediate, 5, 10, funct7, 0);
-            immediate = (UInt32)BitCopier.SetBits(immediate, 11, 11, rs2, 0);
-            immediate = (UInt32)BitCopier.SetBits(immediate, 12, 14, funct3, 0);
-            immediate = (UInt32)BitCopier.SetBits(immediate, 15, 19, rs1, 0);
-            immediate = (UInt32)BitCopier.SetBits(immediate, 20, 20, funct7, 6, true);
+            immediate = (UInt32)BitCopier.SetBits(immediate, 0, 4, rs2, 0);
+            immediate = (UInt32)BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
         }
         
     }

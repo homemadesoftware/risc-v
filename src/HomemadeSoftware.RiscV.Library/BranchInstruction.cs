@@ -9,12 +9,19 @@ namespace HomemadeSoftware.RiscV.Library
         private readonly byte rs1;
         private readonly byte rs2;
         private readonly byte funct3;
+        private readonly UInt32 immediate;
 
-        public BranchInstruction(byte rs1, byte rs2, byte funct3)
+        public BranchInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
             this.rs1 = rs1;
             this.rs2 = rs2;
             this.funct3 = funct3;
+            InstructionType = (BranchInstructionType)funct3;
+
+            immediate = BitCopier.SetBits(immediate, 1, 4, rd, 1);
+            immediate = BitCopier.SetBits(immediate, 5, 10, funct7, 0);
+            immediate = BitCopier.SetBits(immediate, 11, 11, rd, 0);
+            immediate = BitCopier.SetBits(immediate, 12, 12, funct7, 6, true);
         }
 
         public BranchInstructionType InstructionType { get; init; }
