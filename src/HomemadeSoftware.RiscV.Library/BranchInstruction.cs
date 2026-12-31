@@ -6,14 +6,18 @@ namespace HomemadeSoftware.RiscV.Library
 {
     public class BranchInstruction : InstructionBase
     {
+        private readonly byte rs1;
+        private readonly byte rs2;
+        private readonly byte funct3;
 
-        public BranchInstruction(byte funct3)
+        public BranchInstruction(byte rs1, byte rs2, byte funct3)
         {
-
+            this.rs1 = rs1;
+            this.rs2 = rs2;
+            this.funct3 = funct3;
         }
 
         public BranchInstructionType InstructionType { get; init; }
-
 
 
 
