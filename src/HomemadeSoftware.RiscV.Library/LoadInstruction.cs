@@ -6,6 +6,8 @@ namespace HomemadeSoftware.RiscV.Library
 {
     public class LoadInstruction : InstructionBase
     {
+        static private readonly HashSet<LoadInstructionType> definedTypes = [.. Enum.GetValues<LoadInstructionType>()];
+
         private readonly byte rd;
         private readonly byte rs1;
         private readonly byte funct3;
@@ -20,6 +22,16 @@ namespace HomemadeSoftware.RiscV.Library
 
             immediateValue = BitCopier.SetBits(immediateValue, 0, 4, rs2, 0);
             immediateValue = BitCopier.SetBits(immediateValue, 5, 11, funct7, 0, true);
+
+            Validate(funct3);
+        }
+
+        static internal void Validate(byte funct3)
+        {
+            if (!definedTypes.Contains((LoadInstructionType)funct3))
+            {
+                throw new InvalidRv32InstructonException("Load instruction has a funct3 value that does not define a load type.");
+            }
         }
 
 

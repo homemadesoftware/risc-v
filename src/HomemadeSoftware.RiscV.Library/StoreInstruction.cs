@@ -6,6 +6,8 @@ namespace HomemadeSoftware.RiscV.Library
 {
     public class StoreInstruction : InstructionBase
     {
+        static private readonly HashSet<StoreInstructionType> definedTypes = [.. Enum.GetValues<StoreInstructionType>()];
+
         private readonly byte rs1;
         private readonly byte rs2;
         private readonly byte funct3;
@@ -21,6 +23,16 @@ namespace HomemadeSoftware.RiscV.Library
 
             immediate = BitCopier.SetBits(immediate, 0, 4, rd, 0);
             immediate = BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
+
+            Validate(funct3);
+        }
+
+        static internal void Validate(byte funct3)
+        {
+            if (!definedTypes.Contains((StoreInstructionType)funct3))
+            {
+                throw new InvalidRv32InstructonException("Store instruction has a funct3 value that does not define a store type.");
+            }
         }
 
         public StoreInstructionType InstructionType { get; init; }

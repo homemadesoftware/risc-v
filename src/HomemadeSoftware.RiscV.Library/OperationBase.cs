@@ -10,6 +10,11 @@ namespace HomemadeSoftware.RiscV.Library
 
         protected const byte mask5 = 0b0100000;
 
+        protected const UInt16 Funct7Base = 0b0000000;
+        protected const UInt16 Funct7Alternate = 0b0100000;
+
+        static protected readonly HashSet<OperationTypes> definedOperationTypes = [.. Enum.GetValues<OperationTypes>()];
+
         public OperationBase(byte funct3, UInt16 funct7)
         {
             OperationType = (OperationTypes)funct3;

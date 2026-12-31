@@ -6,6 +6,8 @@ namespace HomemadeSoftware.RiscV.Library
 {
     public class BranchInstruction : InstructionBase
     {
+        static private readonly HashSet<BranchInstructionType> definedTypes = [.. Enum.GetValues<BranchInstructionType>()];
+
         private readonly byte rs1;
         private readonly byte rs2;
         private readonly byte funct3;
@@ -22,6 +24,16 @@ namespace HomemadeSoftware.RiscV.Library
             immediate = BitCopier.SetBits(immediate, 5, 10, funct7, 0);
             immediate = BitCopier.SetBits(immediate, 11, 11, rd, 0);
             immediate = BitCopier.SetBits(immediate, 12, 12, funct7, 6, true);
+
+            Validate(funct3);
+        }
+
+        static internal void Validate(byte funct3)
+        {
+            if (!definedTypes.Contains((BranchInstructionType)funct3))
+            {
+                throw new InvalidRv32InstructonException("Branch instruction has a funct3 value that does not define a branch type.");
+            }
         }
 
         public BranchInstructionType InstructionType { get; init; }
