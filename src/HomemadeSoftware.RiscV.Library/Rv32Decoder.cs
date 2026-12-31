@@ -8,10 +8,10 @@ namespace HomemadeSoftware.RiscV.Library
     public class Rv32Decoder
     {
         private const UInt32 opcodeMask = 0x7f;
-        static private readonly HashSet<OpcodeType> definedOpcodes= [.. Enum.GetValues<OpcodeType>()];
+        static private readonly HashSet<OpcodeType> definedOpcodes = [.. Enum.GetValues<OpcodeType>()];
 
 
-        
+
 
         static internal OpcodeType ExtractOpcodeType(UInt32 instruction)
         {
@@ -101,35 +101,11 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
-        static internal UInt16 ExtractImmediate(UInt32 instruction, InstructionFormatType formatType)
+        static internal UInt16 ExtractImmediate(InstructionFormatType formatType, byte rd, byte funct3, UInt16 funct7, byte rs1, byte rs2)
         {
-            /*
-                I	imm[11:0] = inst[31:20]
-
-                S	imm[11:5] = inst[31:25]; 
-                    imm[4:0] = inst[11:7]
-
-                B	imm[12] = inst[31]; 
-                    imm[10:5] = inst[30:25]; 
-                    imm[4:1] = inst[11:8]; 
-                    imm[11] = inst[7]; 
-                    imm[0] = 0
-
-                U	imm[31:12] = inst[31:12]; 
-                    imm[11:0] = 0
-
-                J	imm[20] = inst[31]; 
-                    imm[10:1] = inst[30:21]; 
-                    imm[11] = inst[20]; 
-                    imm[19:12] = inst[19:12]; 
-                    imm[0] = 0
-             */
-            const UInt32 bits20to31 = 0;
             switch (formatType)
             {
                 case InstructionFormatType.Immediate:
-                    return (UInt16)((instruction & bits20to31) >> 20);
-
                 default:
                 case InstructionFormatType.Store:
                 case InstructionFormatType.Branch:
