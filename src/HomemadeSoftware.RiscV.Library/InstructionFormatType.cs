@@ -14,7 +14,7 @@ namespace HomemadeSoftware.RiscV.Library
 
         Branch,
 
-        UpperItermediate,
+        UpperIntermediate,
 
         Jump,
     }

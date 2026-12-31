@@ -91,7 +91,7 @@ namespace HomemadeSoftware.RiscV.Library
 
                 case OpcodeType.LoadUpperImmediate:
                 case OpcodeType.AddUpperImmediateToPc:
-                    return InstructionFormatType.UpperItermediate;
+                    return InstructionFormatType.UpperIntermediate;
 
                 case OpcodeType.JumpAndLink:
                     return InstructionFormatType.Jump;
@@ -101,18 +101,48 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
-        static internal UInt16 ExtractImmediate(InstructionFormatType formatType, byte rd, byte funct3, UInt16 funct7, byte rs1, byte rs2)
+        static internal UInt32 ExtractImmediate(InstructionFormatType formatType, byte rd, byte funct3, UInt16 funct7, byte rs1, byte rs2)
         {
+            UInt32 immediate = 0;
             switch (formatType)
             {
                 case InstructionFormatType.Immediate:
-                default:
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 0, 4, rs2, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
+                    break;
+
                 case InstructionFormatType.Store:
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 0, 4, rd, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
+                    break;
+
                 case InstructionFormatType.Branch:
-                case InstructionFormatType.UpperItermediate:
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 1, 4, rd, 1);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 5, 10, funct7, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 11, 11, rd, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 12, 12, funct7, 6, true);
+                    break;
+
+                case InstructionFormatType.UpperIntermediate:
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 12, 14, funct3, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 15, 19, rs1, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 20, 24, rs2, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 25, 31, funct7, 0);
+                    break;
+
                 case InstructionFormatType.Jump:
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 1, 4, rs2, 1);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 5, 10, funct7, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 11, 11, rs2, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 12, 14, funct3, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 15, 19, rs1, 0);
+                    immediate = (UInt32)BitCopier.SetBits(immediate, 20, 20, funct7, 6, true);
+                    break;
+
+                default:
                     throw new InvalidRv32InstructonException("Not handled yet");
             }
+            return immediate;
         }
 
     }

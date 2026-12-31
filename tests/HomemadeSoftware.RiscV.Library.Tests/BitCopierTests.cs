@@ -151,6 +151,39 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             Assert.Equal(expected, result);
         }
 
+        [Theory]
+        [InlineData(0, 0, 2, 0b101, 0, 0xFFFFFFFD)]
+        public void SetBitsSigned_Simple(UInt32 currentValue, int setFrom, int setTo, UInt32 sourceValue, int takeFrom, UInt32 expected)
+        {
+            var result = BitCopier.SetBits(currentValue, setFrom, setTo, sourceValue, takeFrom, signExtend: true);
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        // Sign bit clear: nothing above the range changes
+        [InlineData(0x0000000F, 4, 7, 0b0110, 0, 0x0000006F)]
+        // Sign bit set: bits above the range are filled, bits below it are kept
+        [InlineData(0, 4, 7, 0b1000, 0, 0xFFFFFF80)]
+        [InlineData(0x0000000F, 4, 7, 0b1010, 0, 0xFFFFFFAF)]
+        // Last B-type piece of beq x1, x2, .-8 (0xFE208CE3): imm[12] = funct7[6] completes the offset -8
+        [InlineData(0x00000FF8, 12, 12, 0xFE208CE3, 31, 0xFFFFFFF8)]
+        public void SetBitsSigned_DestinationFromNonZero_FillsOnlyAboveRange(UInt32 currentValue, int setFrom, int setTo, UInt32 sourceValue, int takeFrom, UInt32 expected)
+        {
+            var result = BitCopier.SetBits(currentValue, setFrom, setTo, sourceValue, takeFrom, signExtend: true);
+            Assert.Equal(expected, result);
+        }
+
+        [Theory]
+        // Sign bit set at bit 31: there are no bits above the range to fill
+        [InlineData(0, 28, 31, 0b1000, 0, 0x80000000)]
+        [InlineData(0, 24, 31, 0xC3, 0, 0xC3000000)]
+        [InlineData(0x12345678, 28, 31, 0b1001, 0, 0x92345678)]
+        public void SetBitsSigned_RangeEndsAtBitThirtyOne_BitsBelowRangeUnchanged(UInt32 currentValue, int setFrom, int setTo, UInt32 sourceValue, int takeFrom, UInt32 expected)
+        {
+            var result = BitCopier.SetBits(currentValue, setFrom, setTo, sourceValue, takeFrom, signExtend: true);
+            Assert.Equal(expected, result);
+        }
+
         // Range checks
 
         [Theory]

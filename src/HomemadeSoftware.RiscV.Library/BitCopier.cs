@@ -1,16 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
 {
     public class BitCopier
     {
-        public static UInt32 SetBits(UInt32 currentValue, int setFrom, int setTo, UInt32 sourceValue, int takeFrom)
+        public static UInt32 SetBits(UInt32 currentValue, int setFrom, int setTo, UInt32 sourceValue, int takeFrom, bool signExtend = false)
         {
             int takeTo = takeFrom + (setTo - setFrom);
             var extracted = ExtractBits(sourceValue, takeFrom, takeTo);
-            return SetBits(currentValue, setFrom, setTo, extracted);
+            return SetBits(currentValue, setFrom, setTo, extracted, signExtend);
         }
 
         private static UInt32 ExtractBits(UInt32 value, int from, int to)
@@ -37,7 +38,7 @@ namespace HomemadeSoftware.RiscV.Library
             return ((value >> from) & mask);
         }
 
-        private static UInt32 SetBits(UInt32 initialValue, int setFrom, int setTo, UInt32 sourceValue)
+        private static UInt32 SetBits(UInt32 initialValue, int setFrom, int setTo, UInt32 sourceValue, bool signExtend)
         {
             if (setFrom < 0)
             {
@@ -61,7 +62,25 @@ namespace HomemadeSoftware.RiscV.Library
             mask -= 1;
             mask <<= setFrom;
             UInt32 invertedMask = UInt32.MaxValue & ~mask;
-            return (UInt32)(initialValue & invertedMask) | (UInt32)(sourceValue << setFrom);
+            UInt32 unsignedResult = (UInt32)(initialValue & invertedMask) | (UInt32)(sourceValue << setFrom);
+
+            if (!signExtend || setTo == 31)
+            {
+                return unsignedResult;
+            }
+
+            mask = (UInt32)1 << setTo;
+            if ((unsignedResult & mask) != mask)
+            {
+                return unsignedResult;
+            }
+
+            // Sign extend.
+            mask = (UInt32)(1 << (setTo + 1));
+            mask -= 1;
+            mask = 0xffffffff & ~mask;
+            UInt32 signedResult = unsignedResult | mask;
+            return signedResult;
         }
     }
 }
