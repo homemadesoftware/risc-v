@@ -16,54 +16,22 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 
         internal string GetFromNameTable(int stringIndex)
         {
-            if (NameTableEntries == null)
+            var stringTable = SectionHeaders.Where(sh => sh.IsSectionNameTable).FirstOrDefault();
+            if (stringTable == null)
             {
-                var stringTable = SectionHeaders.Where(sh => sh.IsSectionNameTable).FirstOrDefault();
-                if (stringTable == null)
-                {
-                    throw new InvalidOperationException("No name table found.");
-                }
-                NameTableEntries = ParseNameTable(stringTable);
+                throw new InvalidOperationException("No name table found.");
             }
-
-            if (stringIndex >= NameTableEntries.Count)
-            {
-                throw new ElfLoaderException("Invalid name table index");
-            }
-
-            return NameTableEntries[stringIndex];
-            
-        }
-
-        private List<string> ParseNameTable(SectionHeaderInfo stringTable)
-        {
-            byte[] buffer = stringTable.EnsureSectionBytes(Path);
-            List<string> recoveredStrings = new List<string>();
+            byte[] bytes = stringTable.EnsureSectionBytes(Path);
             List<char> currentString = new List<char>();
-            for (int i = 0; i < buffer.Length; ++i)
+            for (int i = stringIndex; i < bytes.Length; ++i)
             {
-                if (i == 0)
+                if (bytes[i] == '\0')
                 {
-                    // first one should be null terminated blank
-                    continue;
+                    return new string([.. currentString]);
                 }
-
-                if (i == buffer.Length - 1)
-                {
-                    // last one too
-                    continue;
-                }
-
-                currentString.Add((char)buffer[i]);
-
-                if (buffer[i] == '\0')
-                {
-                    recoveredStrings.Add(new string([.. currentString]));
-                    currentString.Clear();
-                }
-
+                currentString.Add((char)bytes[i]);
             }
-            return recoveredStrings;
+            throw new ElfLoaderException($"Cannot find a string at index: {stringIndex}");
         }
     }
 }
