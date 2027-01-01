@@ -24,6 +24,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
         public void Visit(TextWriter tw, ElfInfo loadedElfInfo)
         {
             tw.WriteLine($"ELF file: {loadedElfInfo.Path}");
+            tw.WriteLine($"Entry point: {Hex(loadedElfInfo.EntryPointAddress)}");
             tw.WriteLine();
 
             tw.WriteLine($"Program headers: {loadedElfInfo.ProgramHeaders.Length}");

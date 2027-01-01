@@ -23,6 +23,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                     ElfInfo elf = new ElfInfo()
                     {
                         Path = path,
+                        EntryPointAddress = header.e_entry,
                         ProgramHeaders = LoadProgramHeaders(f, header, path),
                         SectionHeaders = LoadSectionHeaders(f, header, path)
                     };

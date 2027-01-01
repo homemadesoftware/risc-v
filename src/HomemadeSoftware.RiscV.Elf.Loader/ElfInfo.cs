@@ -12,6 +12,8 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 
         public required SectionHeaderInfo[] SectionHeaders { get; init; }
 
+        public required UInt32 EntryPointAddress { get; init; }
+
         public List<string>? NameTableEntries { get; private set; } = null;
 
         internal string GetFromNameTable(int stringIndex)
