@@ -6,7 +6,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 {
     public class Rv32ElfLoader
     {
-        public LoadedElfInfo LoadFrom(string path)
+        public ElfInfo LoadFrom(string path)
         {
             try
             {
@@ -20,12 +20,14 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                     CheckFileType(header, path);
                     CheckMachnineType(header, path);
 
-                    LoadedElfInfo elf = new LoadedElfInfo()
+                    ElfInfo elf = new ElfInfo()
                     {
                         Path = path,
                         ProgramHeaders = LoadProgramHeaders(f, header, path),
                         SectionHeaders = LoadSectionHeaders(f, header, path)
                     };
+
+                    elf.SectionHeaders.ToList().ForEach(sh => sh.ElfInfo = elf);
 
                     return elf;
 
@@ -112,13 +114,14 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 
                 SectionHeaderInfo sectionHeaderInfo = new()
                 {
+                    ElfInfo = null,
+                    SectionNameIndex = sh.sh_name,
                     SectionType = (SectionHeaderType)sh.sh_type,
                     IsSectionNameTable = header.e_shstrndx != Elf32SectionHeader.SHN_UNDEF && i == header.e_shstrndx,
                     IsWritable = (sh.sh_flags & Elf32SectionHeader.SupportedSectionFlags.SHF_WRITE) != 0,
                     IsAllocatable = (sh.sh_flags & Elf32SectionHeader.SupportedSectionFlags.SHF_ALLOC) != 0,
                     IsExecutable = (sh.sh_flags & Elf32SectionHeader.SupportedSectionFlags.SHF_EXECINSTR) != 0,
                     IsNullTerminatedStrings = (sh.sh_flags & Elf32SectionHeader.SupportedSectionFlags.SHF_STRINGS) != 0,
-                    StringTableIndex = header.e_shstrndx,
                     SectionAddress = sh.sh_addr,
                     SectionOffset = sh.sh_offset,
                     SectionSize = sh.sh_size,

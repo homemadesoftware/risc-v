@@ -18,10 +18,10 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
         private const int HexWidth = 10;
         private const int SizeWidth = 10;
         private const int BoolWidth = 10;
-        private const int IndexWidth = 10;
         private const int SectionIndexWidth = 5;
+        private const int SectionNameWidth = 20;
 
-        public void Visit(TextWriter tw, LoadedElfInfo loadedElfInfo)
+        public void Visit(TextWriter tw, ElfInfo loadedElfInfo)
         {
             tw.WriteLine($"ELF file: {loadedElfInfo.Path}");
             tw.WriteLine();
@@ -47,13 +47,13 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
             tw.WriteLine(
                 Indent +
                 "Index".PadLeft(SectionIndexWidth) + ColumnSeparator +
+                "Name".PadRight(SectionNameWidth) + ColumnSeparator +
                 "Type".PadRight(SectionTypeWidth) + ColumnSeparator +
                 "Address".PadRight(HexWidth) + ColumnSeparator +
                 "Offset".PadRight(HexWidth) + ColumnSeparator +
                 "Size".PadLeft(SizeWidth) + ColumnSeparator +
                 "Link".PadLeft(SectionIndexWidth) + ColumnSeparator +
                 "NameTable".PadRight(BoolWidth) + ColumnSeparator +
-                "StrTabIdx".PadLeft(IndexWidth) + ColumnSeparator +
                 "Flags");
 
             for (int index = 0; index < loadedElfInfo.SectionHeaders.Length; index++)
@@ -79,13 +79,13 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
             tw.WriteLine(
                 Indent +
                 index.ToString().PadLeft(SectionIndexWidth) + ColumnSeparator +
+                sectionHeaderInfo.GetName.PadRight(SectionNameWidth) + ColumnSeparator +
                 sectionHeaderInfo.SectionType.ToString().PadRight(SectionTypeWidth) + ColumnSeparator +
                 Hex(sectionHeaderInfo.SectionAddress) + ColumnSeparator +
                 Hex(sectionHeaderInfo.SectionOffset) + ColumnSeparator +
                 sectionHeaderInfo.SectionSize.ToString().PadLeft(SizeWidth) + ColumnSeparator +
                 sectionHeaderInfo.SectionLink.ToString().PadLeft(SectionIndexWidth) + ColumnSeparator +
                 sectionHeaderInfo.IsSectionNameTable.ToString().PadRight(BoolWidth) + ColumnSeparator +
-                sectionHeaderInfo.StringTableIndex.ToString().PadLeft(IndexWidth) + ColumnSeparator +
                 DescribeFlags(sectionHeaderInfo));
         }
 
