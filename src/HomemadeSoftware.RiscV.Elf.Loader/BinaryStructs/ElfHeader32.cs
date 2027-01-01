@@ -9,7 +9,7 @@ using Elf32_Addr = System.UInt32;
 using Elf32_Off = System.UInt32;
 
 
-namespace HomemadeSoftware.RiscV.Elf.Loader
+namespace HomemadeSoftware.RiscV.Elf.Loader.BinaryStructs
 {
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

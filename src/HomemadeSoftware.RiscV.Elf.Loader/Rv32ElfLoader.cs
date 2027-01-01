@@ -1,13 +1,15 @@
-﻿using System;
+﻿using HomemadeSoftware.RiscV.Elf.Loader.BinaryStructs;
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using static HomemadeSoftware.RiscV.Elf.Loader.BinaryStructs.Elf32ProgramHeader;
 
 namespace HomemadeSoftware.RiscV.Elf.Loader
 {
     public class Rv32ElfLoader
     {
-        public void LoadFrom(string path)
+        public LoadedElfInfo LoadFrom(string path)
         {
             try
             {
@@ -20,15 +22,24 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                     CheckHeaderSize(header, path);
                     CheckFileType(header, path);
                     CheckMachnineType(header, path);
+
+                    LoadedElfInfo elf = new LoadedElfInfo()
+                    { 
+                        Path = path,
+                        ProgramHeaders = LoadProgramHeaders(f, header, path)
+                    };
+
+                    return elf;
+
                 }
             }
             catch (Exception e)
             {
                 Assert(false, path, e.Message);
+                throw;
             }
         }
 
-        
         private void CheckHeader(ElfHeader32 header, string path)
         {
             var headerBytes = MemoryMarshal.AsBytes<UInt128>(new ReadOnlySpan<UInt128>(ref header.e_ident));
@@ -53,6 +64,36 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
         {
             Assert(header.e_type == ElfHeader32.LegalETypeValues.ET_EXEC, path, "Only executable files are supported");
         }
+
+        private ProgramHeaderInfo[] LoadProgramHeaders(FileStream f, ElfHeader32 header, string path)
+        {
+            Assert(header.e_phoff > 0, path, "Program header must exist");
+            Assert(header.e_phnum > 0, path, "At least one program header must exist");
+            Assert(header.e_phentsize == Elf32ProgramHeader.ExpectedProgramHeaderSize, path, "Program header size not expected value");
+
+            List<ProgramHeaderInfo> allProgramHeaders = new List<ProgramHeaderInfo>(); 
+            f.Seek(header.e_phoff, SeekOrigin.Begin);
+            for (int i = 0; i < header.e_phnum; ++i)
+            {
+                byte[] buffer = new byte[Elf32ProgramHeader.ExpectedProgramHeaderSize];
+                f.ReadExactly(buffer, 0, Elf32ProgramHeader.ExpectedProgramHeaderSize);
+                Elf32ProgramHeader ph = MemoryMarshal.Read<Elf32ProgramHeader>(buffer);
+
+                if (ph.p_type == SupportedSegmentTypes.PT_LOAD)
+                {
+                    ProgramHeaderInfo programHeaderInfo = new()
+                    {
+                        Type = (ProgramHeaderType)ph.p_type
+                    };
+                    allProgramHeaders.Add(programHeaderInfo);
+                }
+            }
+
+            Assert(allProgramHeaders.Count > 0, path, "At least one LOAD program header must exist");
+
+            return allProgramHeaders.ToArray();
+        }
+
 
 
         private void Assert(bool condition, string path, string failureMessage)
