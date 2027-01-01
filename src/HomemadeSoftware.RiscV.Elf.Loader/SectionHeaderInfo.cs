@@ -44,7 +44,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
             }
         }
 
-        public byte[] EnsureSectionBytes(string path)
+        public byte[] EnsureSectionRead(string path)
         {
             if (SectionBytes == null)
             {

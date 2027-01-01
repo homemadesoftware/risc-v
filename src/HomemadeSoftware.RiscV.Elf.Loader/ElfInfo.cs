@@ -21,7 +21,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
             {
                 throw new InvalidOperationException("No name table found.");
             }
-            byte[] bytes = stringTable.EnsureSectionBytes(Path);
+            byte[] bytes = stringTable.EnsureSectionRead(Path);
             List<char> currentString = new List<char>();
             for (int i = stringIndex; i < bytes.Length; ++i)
             {
