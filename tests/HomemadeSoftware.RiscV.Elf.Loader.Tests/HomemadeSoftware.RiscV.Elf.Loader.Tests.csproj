@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <None Update="TestFiles\minimal.elf" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="TestFiles\visitor.elf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

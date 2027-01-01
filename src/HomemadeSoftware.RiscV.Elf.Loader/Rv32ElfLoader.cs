@@ -1,8 +1,5 @@
 ﻿using HomemadeSoftware.RiscV.Elf.Loader.BinaryStructs;
-using System;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Text;
 using static HomemadeSoftware.RiscV.Elf.Loader.BinaryStructs.Elf32ProgramHeader;
 
 namespace HomemadeSoftware.RiscV.Elf.Loader
@@ -24,9 +21,10 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                     CheckMachnineType(header, path);
 
                     LoadedElfInfo elf = new LoadedElfInfo()
-                    { 
+                    {
                         Path = path,
-                        ProgramHeaders = LoadProgramHeaders(f, header, path)
+                        ProgramHeaders = LoadProgramHeaders(f, header, path),
+                        SectionHeaders = LoadSectionHeaders(f, header, path)
                     };
 
                     return elf;
@@ -71,7 +69,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
             Assert(header.e_phnum > 0, path, "At least one program header must exist");
             Assert(header.e_phentsize == Elf32ProgramHeader.ExpectedProgramHeaderSize, path, "Program header size not expected value");
 
-            List<ProgramHeaderInfo> allProgramHeaders = new List<ProgramHeaderInfo>(); 
+            List<ProgramHeaderInfo> allProgramHeaders = new List<ProgramHeaderInfo>();
             f.Seek(header.e_phoff, SeekOrigin.Begin);
             for (int i = 0; i < header.e_phnum; ++i)
             {
@@ -83,7 +81,12 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                 {
                     ProgramHeaderInfo programHeaderInfo = new()
                     {
-                        Type = (ProgramHeaderType)ph.p_type
+                        Type = (ProgramHeaderType)ph.p_type,
+                        FileOffset = ph.p_offset,
+                        VirtualAddress = ph.p_vaddr,
+                        PhysicalAddress = ph.p_paddr,
+                        SizeInFile = ph.p_filesz,
+                        SizeInMemory = ph.p_memsz
                     };
                     allProgramHeaders.Add(programHeaderInfo);
                 }
@@ -92,6 +95,41 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
             Assert(allProgramHeaders.Count > 0, path, "At least one LOAD program header must exist");
 
             return allProgramHeaders.ToArray();
+        }
+
+        private SectionHeaderInfo[] LoadSectionHeaders(FileStream f, ElfHeader32 header, string path)
+        {
+            Assert(header.e_shentsize == Elf32SectionHeader.ExpectedSectionHeaderSize, path, "Section header size not expected value");
+            Assert(header.e_shnum > 0, path, "At least one section header must exist");
+
+            List<SectionHeaderInfo> allSectionHeaders = new List<SectionHeaderInfo>();
+            f.Seek(header.e_shoff, SeekOrigin.Begin);
+            for (int i = 0; i < header.e_shnum; ++i)
+            {
+                byte[] buffer = new byte[Elf32SectionHeader.ExpectedSectionHeaderSize];
+                f.ReadExactly(buffer, 0, Elf32SectionHeader.ExpectedSectionHeaderSize);
+                Elf32SectionHeader sh = MemoryMarshal.Read<Elf32SectionHeader>(buffer);
+
+                SectionHeaderInfo sectionHeaderInfo = new()
+                {
+                    SectionType = (SectionHeaderType)sh.sh_type,
+                    IsSectionNameTable = header.e_shstrndx != Elf32SectionHeader.SHN_UNDEF && i == header.e_shstrndx,
+                    IsWritable = (sh.sh_flags & Elf32SectionHeader.SupportedSectionFlags.SHF_WRITE) != 0,
+                    IsAllocatable = (sh.sh_flags & Elf32SectionHeader.SupportedSectionFlags.SHF_ALLOC) != 0,
+                    IsExecutable = (sh.sh_flags & Elf32SectionHeader.SupportedSectionFlags.SHF_EXECINSTR) != 0,
+                    IsNullTerminatedStrings = (sh.sh_flags & Elf32SectionHeader.SupportedSectionFlags.SHF_STRINGS) != 0,
+                    StringTableIndex = header.e_shstrndx,
+                    SectionAddress = sh.sh_addr,
+                    SectionOffset = sh.sh_offset,
+                    SectionSize = sh.sh_size,
+                    SectionLink = sh.sh_link
+                };
+
+                allSectionHeaders.Add(sectionHeaderInfo);
+            }
+
+            Assert(allSectionHeaders.Count > 0, path, "At least one section header must exist");
+            return allSectionHeaders.ToArray();
         }
 
 

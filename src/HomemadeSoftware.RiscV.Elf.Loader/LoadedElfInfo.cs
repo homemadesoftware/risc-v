@@ -9,5 +9,8 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
         public required string Path { get; init; }
 
         public required ProgramHeaderInfo[] ProgramHeaders { get; init; }
+
+
+        public required SectionHeaderInfo[] SectionHeaders { get; init; }
     }
 }
