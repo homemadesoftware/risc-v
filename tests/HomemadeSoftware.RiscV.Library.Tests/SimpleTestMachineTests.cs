@@ -45,6 +45,20 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             0x00000073,     // ecall
         ];
 
+        // riscv-none-elf-gcc -march=rv32i -mabi=ilp32 -c store-load.s
+        // riscv-none-elf-objdump -d -M numeric,no-aliases store-load.o
+        private static readonly UInt32[] StoreThenLoadWordProgram =
+        [
+            0x04000093,     // addi x1,x0,64         x1 = 64, the base address
+            0x12345137,     // lui x2,0x12345
+            0x67810113,     // addi x2,x2,1656       x2 = 0x12345678
+            0x0020A423,     // sw x2,8(x1)           memory[72] = 0x12345678
+            0x0080A183,     // lw x3,8(x1)           x3 = memory[72]
+            0x00000073,     // ecall
+        ];
+
+        private const UInt32 StoreThenLoadWordAddress = 72;
+
         [Fact]
         public void Execute_AddTwoImmediatesThenEcall_StopsAtEcallWithSum()
         {
@@ -94,6 +108,21 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             Assert.Equal(0xFFFFFFFFu, hart.GetRegisterValue(5));
             Assert.Equal(0x1FFFFFFFu, hart.GetRegisterValue(6));
             Assert.Equal(0x18u, hart.GetProgramCounter());
+        }
+
+        [Fact]
+        public void Execute_StoreWordThenLoadWord_ReadsBackStoredValue()
+        {
+            var image = CreateImage(StoreThenLoadWordProgram);
+            WriteDisassembly(image, StoreThenLoadWordProgram.Length);
+
+            var machine = new SimpleTestMachine(image, 1);
+            machine.Execute();
+
+            var hart = machine.Harts[0];
+            Assert.Equal(0x12345678u, machine.ReadWord(StoreThenLoadWordAddress));
+            Assert.Equal(0x12345678u, hart.GetRegisterValue(3));
+            Assert.Equal(0x14u, hart.GetProgramCounter());
         }
 
         #region Infrastructure

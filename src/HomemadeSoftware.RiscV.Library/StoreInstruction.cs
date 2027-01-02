@@ -35,7 +35,19 @@ namespace HomemadeSoftware.RiscV.Library
 
         public override void Execute(IVirtualMachine vm, ref IHart hart)
         {
-            throw new NotImplementedException();
+            switch (_instructionType)
+            {
+                case StoreInstructionType.StoreWord:
+                    UInt32 baseAddress = hart.GetRegisterValue(_rs1);
+                    UInt32 address = (UInt32)(baseAddress + (Int32)_immediate);
+                    UInt32 value = hart.GetRegisterValue(_rs2);
+                    vm.WriteWord(address, value);
+                    break;
+
+                default:
+                    throw new NotImplementedException();
+
+            }
         }
 
         public override string ToString()

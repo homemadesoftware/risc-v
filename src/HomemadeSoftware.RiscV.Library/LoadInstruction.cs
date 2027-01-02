@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using static HomemadeSoftware.RiscV.Library.StoreInstruction;
 
 namespace HomemadeSoftware.RiscV.Library
 {
@@ -35,7 +36,19 @@ namespace HomemadeSoftware.RiscV.Library
 
         public override void Execute(IVirtualMachine vm, ref IHart hart)
         {
-            throw new NotImplementedException();
+            switch (_instructionType)
+            {
+                case LoadInstructionType.LoadWord:
+                    UInt32 baseAddress = hart.GetRegisterValue(_rs1);
+                    UInt32 address = (UInt32)(baseAddress + (Int32)_immediate);
+                    var value = vm.ReadWord(address);
+                    hart.SetRegisterValue(_rd, value);
+                    break;
+
+                default:
+                    throw new NotImplementedException();
+
+            }
         }
 
         public override string ToString()
