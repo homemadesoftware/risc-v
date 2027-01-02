@@ -7,62 +7,60 @@ namespace HomemadeSoftware.RiscV.Library
     public class SystemInstruction : InstructionBase
     {
         static private readonly HashSet<SystemInstructionType> definedTypes = [.. Enum.GetValues<SystemInstructionType>()];
+        static private readonly HashSet<PrivilegedInstructionType> definedPrivilegedTypes = [.. Enum.GetValues<PrivilegedInstructionType>()];
 
-        static private readonly HashSet<PrivilegedInstructionType> definedPrivelegedTypes = [.. Enum.GetValues<PrivilegedInstructionType>()];
+        public SystemInstructionType InstructionType { get; }
 
-        public SystemInstructionType InstructionType { get; private set; }
+        public PrivilegedInstructionType PrivilegedType { get; }
 
-        public PrivilegedInstructionType PrivilegedType { get; private set; }
-
-        public SystemInstruction(byte rd, byte rs1, byte rs2, byte funct3, ushort funct7)
+        public SystemInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
-            // Bits 20-31 (funct12) select the type of privileged instruction: 0 is ECALL, 1 is EBREAK
+            InstructionType = (SystemInstructionType)funct3;
+
+            // funct12[0:4] = rs2[0:4]; funct12[5:11] = funct7[0:6]. With funct3 000 it selects ECALL or EBREAK.
             UInt32 funct12 = 0;
             funct12 = BitCopier.SetBits(funct12, 0, 4, rs2, 0);
             funct12 = BitCopier.SetBits(funct12, 5, 11, funct7, 0);
 
-            ValidateAndAssign(rd, rs1, funct3, funct12);
-        }
-
-        private void ValidateAndAssign(byte rd, byte rs1, byte funct3, UInt32 funct12)
-        {
-            if (!definedTypes.Contains((SystemInstructionType)funct3))
+            if (InstructionType == SystemInstructionType.PrivilegedInstruction)
             {
-                throw new InvalidRv32InstructonException("PrivilegedInstruction has a funct3 value that is not currently supported");
+                PrivilegedType = (PrivilegedInstructionType)funct12;
             }
 
-            InstructionType = (SystemInstructionType)funct3;
+            Validate(rd, rs1);
+        }
+
+        private void Validate(byte rd, byte rs1)
+        {
+            if (!definedTypes.Contains(InstructionType))
+            {
+                throw new InvalidRv32InstructonException("System instruction has a funct3 value that is not supported.");
+            }
+
             switch (InstructionType)
             {
                 case SystemInstructionType.PrivilegedInstruction:
-                    PrivilegedType = (PrivilegedInstructionType)funct12;
-                    if (!definedPrivelegedTypes.Contains(PrivilegedType))
+                    if (!definedPrivilegedTypes.Contains(PrivilegedType))
                     {
-                        throw new InvalidRv32InstructonException("PrivilegedInstruction PRIV has a funct12 value that is not currently supported");
+                        throw new InvalidRv32InstructonException("System instruction has a funct12 value that is not supported.");
                     }
                     if (rd != 0 || rs1 != 0)
                     {
-                        throw new InvalidRv32InstructonException("PrivilegedInstruction requires rd and rs1 to be 0.");
+                        throw new InvalidRv32InstructonException("System instruction requires rd and rs1 to be 0.");
                     }
                     break;
             }
         }
 
-
-
-        public enum SystemInstructionType : UInt16
+        public enum SystemInstructionType : byte
         {
-            /// <summary>
-            /// This is environment call, break and mret all in one
-            /// </summary>
-            PrivilegedInstruction = 0,
+            PrivilegedInstruction = 0b000,  // ECALL, EBREAK and MRET, selected by funct12
         }
 
         public enum PrivilegedInstructionType : UInt16
         {
-            EnvironmentCall = 0,
-
-            EnvironmentBreak = 1
+            EnvironmentCall = 0x000,        // ECALL
+            EnvironmentBreak = 0x001,       // EBREAK
         }
     }
 }

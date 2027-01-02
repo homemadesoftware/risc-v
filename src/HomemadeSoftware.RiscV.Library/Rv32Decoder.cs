@@ -51,7 +51,7 @@ namespace HomemadeSoftware.RiscV.Library
                     return new JumpAndLinkInstruction(rd, rs1, rs2, funct3, funct7);
 
                 case OpcodeType.MiscellanaousMemory:
-                    return new MiscellanaousMemoryInstruction(funct3);
+                    return new MiscellanaousMemoryInstruction(rd, rs1, rs2, funct3, funct7);
 
                 case OpcodeType.System:
                     return new SystemInstruction(rd, rs1, rs2, funct3, funct7);

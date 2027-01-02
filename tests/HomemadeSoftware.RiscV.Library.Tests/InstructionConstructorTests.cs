@@ -60,7 +60,7 @@ namespace HomemadeSoftware.RiscV.Library.Tests
         [InlineData(0b001, false)]              // FENCE.I (Zifencei)
         public void MiscellanaousMemoryInstruction_Funct3_ValidatesInConstructor(byte funct3, bool expectValid)
         {
-            CheckConstructor(() => new MiscellanaousMemoryInstruction(funct3), expectValid);
+            CheckConstructor(() => new MiscellanaousMemoryInstruction(0, 0, 0, funct3, 0), expectValid);
         }
 
         [Theory]

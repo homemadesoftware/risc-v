@@ -8,35 +8,40 @@ namespace HomemadeSoftware.RiscV.Library
     {
         private const UInt16 Bit5Mask = 0b0100000;
 
-        private readonly byte rd;
-        private readonly byte rs1;
-        private readonly byte rs2;
+        private readonly bool bit5Set;
 
-        private bool bit5Set;
+        public byte Rd { get; }
 
-        public RegisterOperationInstruction(byte rd, byte rs1, byte rs2, byte funct3, ushort funct7) : base(funct3)
+        public byte Rs1 { get; }
+
+        public byte Rs2 { get; }
+
+        public bool IsSubtraction => InstructionType == OperationType.AddSub && bit5Set;
+
+        public bool IsShiftRightArithmetic => InstructionType == OperationType.ShiftRight && bit5Set;
+
+        public RegisterOperationInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7) : base(funct3)
         {
-            this.rd = rd;
-            this.rs1 = rs1;
-            this.rs2 = rs2;
+            Rd = rd;
+            Rs1 = rs1;
+            Rs2 = rs2;
+            bit5Set = (funct7 & Bit5Mask) == Bit5Mask;
 
             Validate(funct7);
         }
 
         private void Validate(UInt16 funct7)
         {
-            bit5Set = (funct7 & Bit5Mask) == Bit5Mask;
-
             // Only funct7[5] may ever be set
             if ((funct7 & ~Bit5Mask) != 0)
             {
                 throw new InvalidRv32InstructonException("Register operation has a funct7 value with bits other than funct7[5] set.");
             }
 
-            switch (OperationType)
+            switch (InstructionType)
             {
-                case OperationTypes.AddSub:
-                case OperationTypes.ShiftRight:
+                case OperationType.AddSub:
+                case OperationType.ShiftRight:
                     // funct7[5] selects SUB or SRA
                     break;
 
@@ -48,16 +53,5 @@ namespace HomemadeSoftware.RiscV.Library
                     break;
             }
         }
-
-        /// <summary>
-        /// Returs true if the ADD operation is actually a SUB.
-        /// </summary>
-        /// <returns></returns>
-        public bool IsSubtraction()
-        {
-            return bit5Set;
-        }
-
-
     }
 }

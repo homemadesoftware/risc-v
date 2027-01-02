@@ -8,62 +8,46 @@ namespace HomemadeSoftware.RiscV.Library
     {
         static private readonly HashSet<BranchInstructionType> definedTypes = [.. Enum.GetValues<BranchInstructionType>()];
 
-        private readonly byte rs1;
-        private readonly byte rs2;
-        private readonly UInt32 immediate;
+        public BranchInstructionType InstructionType { get; }
 
-        public BranchInstructionType InstructionType { get; private set; }
+        public byte Rs1 { get; }
 
+        public byte Rs2 { get; }
+
+        public UInt32 Immediate { get; }
 
         public BranchInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
-            this.rs1 = rs1;
-            this.rs2 = rs2;
+            InstructionType = (BranchInstructionType)funct3;
+            Rs1 = rs1;
+            Rs2 = rs2;
+
+            UInt32 immediate = 0;
             immediate = BitCopier.SetBits(immediate, 1, 4, rd, 1);
             immediate = BitCopier.SetBits(immediate, 5, 10, funct7, 0);
             immediate = BitCopier.SetBits(immediate, 11, 11, rd, 0);
             immediate = BitCopier.SetBits(immediate, 12, 12, funct7, 6, true);
+            Immediate = immediate;
 
-            ValidateAndAssign(funct3);
+            Validate();
         }
 
-        private void ValidateAndAssign(byte funct3)
+        private void Validate()
         {
-            InstructionType = (BranchInstructionType)funct3;
             if (!definedTypes.Contains(InstructionType))
             {
                 throw new InvalidRv32InstructonException("Branch instruction has a funct3 value that does not define a branch type.");
             }
         }
 
-        
-        /*
-            000 BEQ
-            001 BNE
-            100 BLT
-            101 BGE
-            110 BLTU
-            111 BGEU
-         */
-
         public enum BranchInstructionType : byte
         {
-            BranchIfEqual = 0b000,
-
-            BranchIfNotEqual = 0b001,
-
-            BranchIfLessThan = 0b100,
-
-            BranchIfGreaterOrEqual = 0b101,
-
-            BranchIfLessThanUnsigned = 0b110,
-
-            BranchIfGreaterOrEqualUnsigned = 0b111,
-
+            BranchIfEqual = 0b000,                      // BEQ
+            BranchIfNotEqual = 0b001,                   // BNE
+            BranchIfLessThan = 0b100,                   // BLT
+            BranchIfGreaterOrEqual = 0b101,             // BGE
+            BranchIfLessThanUnsigned = 0b110,           // BLTU
+            BranchIfGreaterOrEqualUnsigned = 0b111,     // BGEU
         }
-
-
-
-
     }
 }

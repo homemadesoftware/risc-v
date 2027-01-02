@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Security.Cryptography;
 using System.Text;
 
 namespace HomemadeSoftware.RiscV.Library
@@ -9,48 +8,43 @@ namespace HomemadeSoftware.RiscV.Library
     {
         static private readonly HashSet<LoadInstructionType> definedTypes = [.. Enum.GetValues<LoadInstructionType>()];
 
-        private readonly byte rd;
-        private readonly byte rs1;
-        private readonly UInt32 immediateValue;
+        public LoadInstructionType InstructionType { get; }
 
-        public LoadInstructionType InstructionType { get; private set; }
+        public byte Rd { get; }
 
-        public LoadInstruction(byte rd, byte rs1, byte rs2, byte funct3, ushort funct7)
-        {
-            this.rd = rd;
-            this.rs1 = rs1;
-            immediateValue = BitCopier.SetBits(immediateValue, 0, 4, rs2, 0);
-            immediateValue = BitCopier.SetBits(immediateValue, 5, 11, funct7, 0, true);
+        public byte Rs1 { get; }
 
-            ValidateAndAssign(funct3);
-        }
+        public UInt32 Immediate { get; }
 
-        private void ValidateAndAssign(byte funct3)
+        public LoadInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
             InstructionType = (LoadInstructionType)funct3;
-            if (!definedTypes.Contains((LoadInstructionType)funct3))
+            Rd = rd;
+            Rs1 = rs1;
+
+            UInt32 immediate = 0;
+            immediate = BitCopier.SetBits(immediate, 0, 4, rs2, 0);
+            immediate = BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
+            Immediate = immediate;
+
+            Validate();
+        }
+
+        private void Validate()
+        {
+            if (!definedTypes.Contains(InstructionType))
             {
                 throw new InvalidRv32InstructonException("Load instruction has a funct3 value that does not define a load type.");
             }
         }
 
-
         public enum LoadInstructionType : byte
         {
-            LoadByte = 0b000,
-
-            LoadHalfWord = 0b001,
-
-            LoadWord = 0b010,
-
-            LoadByteUnsigned = 0b100,
-
-            LoadHalfWordUnsigned = 0b101,
-
+            LoadByte = 0b000,               // LB
+            LoadHalfWord = 0b001,           // LH
+            LoadWord = 0b010,               // LW
+            LoadByteUnsigned = 0b100,       // LBU
+            LoadHalfWordUnsigned = 0b101,   // LHU
         }
-
-
-
-
     }
 }
