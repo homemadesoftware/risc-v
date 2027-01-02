@@ -23,5 +23,8 @@ namespace HomemadeSoftware.RiscV.Library
         {
             return $"0x{value:x}";
         }
+
+        public abstract void Execute(IVirtualMachine vm, ref IHart hart);
+        
     }
 }

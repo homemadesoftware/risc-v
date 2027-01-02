@@ -21,6 +21,11 @@ namespace HomemadeSoftware.RiscV.Library
             _immediate = BitCopier.SetBits(_immediate, 20, 20, funct7, 6, true);
         }
 
+        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        {
+            throw new NotImplementedException();
+        }
+
         public override string ToString()
         {
             return $"jal {Register(_rd)},{Signed(_immediate)}";

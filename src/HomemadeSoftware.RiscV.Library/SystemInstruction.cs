@@ -51,6 +51,11 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
+        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        {
+            vm.SystemCall(ref hart);
+        }
+
         public override string ToString()
         {
             return _privilegedType switch

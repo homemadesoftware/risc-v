@@ -35,6 +35,11 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
+        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        {
+            throw new NotImplementedException();
+        }
+
         public override string ToString()
         {
             return $"{Mnemonic()} {Register(_rs1)},{Register(_rs2)},{Signed(_immediate)}";

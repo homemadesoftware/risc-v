@@ -19,6 +19,11 @@ namespace HomemadeSoftware.RiscV.Library
             _immediate = BitCopier.SetBits(_immediate, 25, 31, funct7, 0);
         }
 
+        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        {
+            throw new NotImplementedException();
+        }
+
         public override string ToString()
         {
             // objdump writes imm[12:31], the 20-bit constant, in hex

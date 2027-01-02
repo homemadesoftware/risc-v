@@ -59,6 +59,11 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
+        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        {
+            throw new NotImplementedException();
+        }
+
         public override string ToString()
         {
             // objdump writes shift amounts in hex and other immediates in signed decimal
