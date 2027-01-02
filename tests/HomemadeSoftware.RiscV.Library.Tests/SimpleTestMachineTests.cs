@@ -32,6 +32,19 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             0x00000073,     // ecall
         ];
 
+        // riscv-none-elf-gcc -march=rv32i -mabi=ilp32 -c signed.s
+        // riscv-none-elf-objdump -d -M numeric,no-aliases signed.o
+        private static readonly UInt32[] SignedAndUnsignedProgram =
+        [
+            0xFF800093,     // addi x1,x0,-8         x1 = 0xFFFFFFF8
+            0x00300113,     // addi x2,x0,3          x2 = 3
+            0x0020A1B3,     // slt x3,x1,x2          -8 < 3 signed:                    x3 = 1
+            0x0020B233,     // sltu x4,x1,x2         0xFFFFFFF8 < 3 unsigned is false: x4 = 0
+            0x4020D2B3,     // sra x5,x1,x2          -8 >> 3 keeps the sign:           x5 = 0xFFFFFFFF
+            0x0020D333,     // srl x6,x1,x2          0xFFFFFFF8 >> 3 shifts in zeros:  x6 = 0x1FFFFFFF
+            0x00000073,     // ecall
+        ];
+
         [Fact]
         public void Execute_AddTwoImmediatesThenEcall_StopsAtEcallWithSum()
         {
@@ -62,6 +75,25 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             Assert.Equal(0x00001000u, hart.GetRegisterValue(2));
             Assert.Equal(0x12344678u, hart.GetRegisterValue(3));
             Assert.Equal(0x10u, hart.GetProgramCounter());
+        }
+
+        [Fact]
+        public void Execute_SignedAndUnsignedCompareAndShift_GiveDifferentResults()
+        {
+            var image = CreateImage(SignedAndUnsignedProgram);
+            WriteDisassembly(image, SignedAndUnsignedProgram.Length);
+
+            var machine = new SimpleTestMachine(image, 1);
+            machine.Execute();
+
+            var hart = machine.Harts[0];
+            Assert.Equal(0xFFFFFFF8u, hart.GetRegisterValue(1));
+            Assert.Equal(3u, hart.GetRegisterValue(2));
+            Assert.Equal(1u, hart.GetRegisterValue(3));
+            Assert.Equal(0u, hart.GetRegisterValue(4));
+            Assert.Equal(0xFFFFFFFFu, hart.GetRegisterValue(5));
+            Assert.Equal(0x1FFFFFFFu, hart.GetRegisterValue(6));
+            Assert.Equal(0x18u, hart.GetProgramCounter());
         }
 
         #region Infrastructure

@@ -49,24 +49,7 @@ namespace HomemadeSoftware.RiscV.Library
 
         public override void Execute(IVirtualMachine vm, ref IHart hart)
         {
-            UInt32 result;
-            switch (InstructionType)
-            {
-                case OperationType.AddSub:
-                    if (_bit5Set)
-                    {
-                        result = hart.GetRegisterValue(_rs1) - hart.GetRegisterValue(_rs2);
-                    }
-                    else
-                    {
-                        result = hart.GetRegisterValue(_rs1) + hart.GetRegisterValue(_rs2);
-                    }
-                    hart.SetRegisterValue(_rd, (UInt32)result);
-                    break;
-
-                default:
-                    throw new NotImplementedException();
-            }
+            hart.SetRegisterValue(_rd, Compute(hart.GetRegisterValue(_rs1), hart.GetRegisterValue(_rs2), _bit5Set, false, 0));
         }
 
         public override string ToString()

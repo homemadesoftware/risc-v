@@ -26,6 +26,52 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
+        protected UInt32 Compute(UInt32 op1, UInt32 op2, bool bit5Set, bool isImmediate, byte shamt)
+        {
+            const byte shiftMask = 0x1f;
+            int finalShiftAmount = isImmediate ? (int)(shamt & shiftMask) : (int)op2 & shiftMask;
+
+            switch (InstructionType)
+            {
+                case OperationType.AddSub:
+                    return (isImmediate || !bit5Set) ? (op1 + op2) : (op1 - op2);
+
+                case OperationType.ShiftLeftLogical:
+                    // SLL (Shift Left Logical)
+                    return op1 << finalShiftAmount;
+
+                case OperationType.SetLessThan:
+                    return ((Int32)op1 < (Int32)op2) ? 1U : 0U;
+
+                case OperationType.SetLessThanUnsigned:
+                    return (op1 < op2) ? 1U : 0U;
+
+                case OperationType.XOr:
+                    return op1 ^ op2;
+
+                case OperationType.Or:
+                    return op1 | op2;
+
+                case OperationType.And:
+                    return op1 & op2;
+
+                case OperationType.ShiftRight:
+                    if (!bit5Set)
+                    {
+                        // SRL (Shift Right Logical)
+                        return op1 >> finalShiftAmount;
+                    }
+                    else
+                    {
+                        // SRA (Shift Right Arithmetic)
+                        return (UInt32)((Int32)op1 >> finalShiftAmount);
+                    }
+
+                default:
+                    throw new InvalidOperationException("Operation instruction has an operation type that cannot be computed.");
+            }
+        }
+
         public enum OperationType : byte
         {
             AddSub = 0b000,                 // ADD/SUB, ADDI
