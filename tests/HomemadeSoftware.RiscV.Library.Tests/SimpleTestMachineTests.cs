@@ -21,6 +21,17 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             0x00000073,     // ecall
         ];
 
+        // riscv-none-elf-gcc -march=rv32i -mabi=ilp32 -c lui-sub.s
+        // riscv-none-elf-objdump -d -M numeric,no-aliases lui-sub.o
+        private static readonly UInt32[] LoadUpperImmediateThenSubtractProgram =
+        [
+            0x123450B7,     // lui x1,0x12345
+            0x67808093,     // addi x1,x1,1656       x1 = 0x12345678
+            0x00001137,     // lui x2,0x1            x2 = 0x00001000
+            0x402081B3,     // sub x3,x1,x2          x3 = 0x12344678
+            0x00000073,     // ecall
+        ];
+
         [Fact]
         public void Execute_AddTwoImmediatesThenEcall_StopsAtEcallWithSum()
         {
@@ -35,6 +46,22 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             Assert.Equal(7u, hart.GetRegisterValue(2));
             Assert.Equal(12u, hart.GetRegisterValue(3));
             Assert.Equal(0xCu, hart.GetProgramCounter());
+        }
+
+        [Fact]
+        public void Execute_LoadUpperImmediateThenSubtract_StopsAtEcallWithDifference()
+        {
+            var image = CreateImage(LoadUpperImmediateThenSubtractProgram);
+            WriteDisassembly(image, LoadUpperImmediateThenSubtractProgram.Length);
+
+            var machine = new SimpleTestMachine(image, 1);
+            machine.Execute();
+
+            var hart = machine.Harts[0];
+            Assert.Equal(0x12345678u, hart.GetRegisterValue(1));
+            Assert.Equal(0x00001000u, hart.GetRegisterValue(2));
+            Assert.Equal(0x12344678u, hart.GetRegisterValue(3));
+            Assert.Equal(0x10u, hart.GetProgramCounter());
         }
 
         #region Infrastructure

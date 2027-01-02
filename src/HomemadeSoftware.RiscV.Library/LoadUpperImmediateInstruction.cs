@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using static HomemadeSoftware.RiscV.Library.OperationBase;
 
 namespace HomemadeSoftware.RiscV.Library
 {
@@ -21,7 +22,7 @@ namespace HomemadeSoftware.RiscV.Library
 
         public override void Execute(IVirtualMachine vm, ref IHart hart)
         {
-            throw new NotImplementedException();
+            hart.SetRegisterValue(_rd, _immediate);
         }
 
         public override string ToString()

@@ -12,7 +12,7 @@ namespace HomemadeSoftware.RiscV.Library
 
         UInt32 GetRegisterValue(int index);
 
-        UInt32 SetRegister(int index, UInt32 value);
+        UInt32 SetRegisterValue(int index, UInt32 value);
 
         UInt32 GetProgramCounter();
 

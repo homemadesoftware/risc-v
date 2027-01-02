@@ -100,7 +100,7 @@ namespace HomemadeSoftware.RiscV.Library.VirtualMachines
                 return _registers[index];
             }
 
-            public UInt32 SetRegister(int index, UInt32 value)
+            public UInt32 SetRegisterValue(int index, UInt32 value)
             {
                 return _registers[index] = value;
             }
