@@ -60,4 +60,4 @@ Keep this file current. Update it when a design decision changes or a next step 
 ## Known loose ends
 
 - `Rv32DecoderTests` expects `csrrw`, `csrrsi` and `mret` to be rejected, and `InstructionConstructorTests` expects CSRRW to throw. These become valid with step 5.
-- The ELF loader requires `e_shnum` > 0, so it rejects executables with the section headers stripped.
+- The ELF loader deliberately rejects executables without a section header table (`e_shoff` = 0) and extended section numbering (`e_shnum` = 0 with a table). The section header checks have no tests yet.

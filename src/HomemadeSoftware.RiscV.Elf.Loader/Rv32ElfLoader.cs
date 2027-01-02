@@ -101,7 +101,11 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
         private SectionHeaderInfo[] LoadSectionHeaders(FileStream f, ElfHeader32 header, string path)
         {
             Assert(header.e_shentsize == Elf32SectionHeader.ExpectedSectionHeaderSize, path, "Section header size not expected value");
-            Assert(header.e_shnum > 0, path, "At least one section header must exist");
+            Assert(header.e_shoff > 0, path, "Section header table must exist");
+
+            // e_shnum = 0 with a section header table means the count is too large for e_shnum and is held in
+            // section 0 instead (extended section numbering). Files built by GCC never need it.
+            Assert(header.e_shnum > 0, path, "Extended section numbering is not supported");
 
             List<SectionHeaderInfo> allSectionHeaders = new List<SectionHeaderInfo>();
             f.Seek(header.e_shoff, SeekOrigin.Begin);
@@ -129,7 +133,6 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                 allSectionHeaders.Add(sectionHeaderInfo);
             }
 
-            Assert(allSectionHeaders.Count > 0, path, "At least one section header must exist");
             return allSectionHeaders.ToArray();
         }
 
