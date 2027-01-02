@@ -33,7 +33,7 @@ namespace HomemadeSoftware.RiscV.Library
         {
             // Get the current address
             var currentProgramCounter = hart.GetProgramCounter();
-            
+
             var baseAddress = hart.GetRegisterValue(_rs1);
             UInt32 targetAddress = (UInt32)((((Int32)baseAddress + (Int32)_immediate)) & ~0b1);
             hart.SetProgramCounter(targetAddress);

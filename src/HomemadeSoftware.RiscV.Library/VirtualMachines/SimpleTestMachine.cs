@@ -82,7 +82,7 @@ namespace HomemadeSoftware.RiscV.Library.VirtualMachines
             throw new InvalidOperationException("Virtual machine did not reach a system call within the maximum number of instructions.");
         }
 
-        
+
         public class Hart : IHart
         {
             private readonly int _index;

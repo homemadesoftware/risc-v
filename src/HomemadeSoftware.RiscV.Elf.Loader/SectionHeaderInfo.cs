@@ -28,7 +28,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 
         public required SectionHeaderType SectionType { get; init; }
 
-        
+
         private ElfInfo? _elf;
 
         private byte[]? _sectionBytes;

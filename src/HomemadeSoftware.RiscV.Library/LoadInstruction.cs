@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using static HomemadeSoftware.RiscV.Library.StoreInstruction;
 
 namespace HomemadeSoftware.RiscV.Library
 {

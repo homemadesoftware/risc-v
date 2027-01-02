@@ -8,7 +8,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
     {
         public ElfLoaderException(string message) : base(message) 
         { 
-                    
+
         }   
     }
 }

@@ -8,7 +8,7 @@ namespace HomemadeSoftware.RiscV.Library
     {
         public InvalidRv32InstructonException(string message) : base(message) 
         { 
-                    
+
         }   
     }
 }

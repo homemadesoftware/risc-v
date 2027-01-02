@@ -25,6 +25,6 @@ namespace HomemadeSoftware.RiscV.Library
         }
 
         public abstract bool Execute(IVirtualMachine vm, ref IHart hart);
-        
+
     }
 }

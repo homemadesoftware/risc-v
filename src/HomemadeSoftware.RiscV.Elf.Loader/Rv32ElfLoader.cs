@@ -1,6 +1,5 @@
 ﻿using HomemadeSoftware.RiscV.Elf.Loader.BinaryStructs;
 using System.Runtime.InteropServices;
-using static HomemadeSoftware.RiscV.Elf.Loader.BinaryStructs.Elf32ProgramHeader;
 
 namespace HomemadeSoftware.RiscV.Elf.Loader
 {
