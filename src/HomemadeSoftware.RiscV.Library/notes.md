@@ -7,14 +7,22 @@
 - **Commit identity:** set in the repo's local config only (`.git\config`) as `Huseyin Caglayan <hcaglayan@hotmail.com>`. The global Git identity is a separate work account and is not used for this repo.
 
 ## Scope and assumptions
-- **Base set only:** RV32I, the 40 base integer instructions with 32-bit registers.
+- **Base set:** RV32I, the 40 base integer instructions with 32-bit registers.
+- **Zicsr:** all six CSR instructions (CSRRW, CSRRS, CSRRC, CSRRWI, CSRRSI, CSRRCI). See "Zicsr: CSR instructions".
+- **Machine mode, as far as riscv-tests needs it:** MRET, traps to `mtvec`, and the machine-mode CSRs the `p` test environment uses. See "Machine mode for riscv-tests".
 - **No compressed instructions.** Every instruction is 32 bits, so bits 0–1 must be `11`. Anything else is treated as invalid.
-- **No extensions:** M, A, F, D, Zicsr (the CSR instructions) and Zifencei (`FENCE.I`) are out of scope.
+- **No other extensions:** M, A, F, D and Zifencei (`FENCE.I`) are out of scope. Supervisor mode, virtual memory and interrupts are also out of scope.
 
 ## Sources
 - RISC-V *Unprivileged Architecture*, release v20260120.
   - Chapter 1, RV32I v2.1: https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html
+  - Zicsr, the CSR instructions: https://docs.riscv.org/reference/isa/v20260120/unpriv/zicsr.html
   - Chapter 35, the instruction listings and opcode map: https://docs.riscv.org/reference/isa/v20260120/unpriv/rv-32-64g.html
+- RISC-V *Privileged Architecture*, release v20260120.
+  - Machine-level ISA (traps, `mstatus`, `mtvec`, `mepc`, `mcause`, MRET): https://docs.riscv.org/reference/isa/v20260120/priv/machine.html
+  - CSR address list: https://docs.riscv.org/reference/isa/v20260120/priv/priv-csrs.html
+  - Privileged instruction encodings: https://docs.riscv.org/reference/isa/v20260120/priv/priv-insns.html
+- riscv-tests `p` environment: `external/riscv-tests/env/p/riscv_test.h`
 
 ## Format names
 | Format | Name | Meaning |
@@ -47,7 +55,7 @@ The spec uses only the letters. These expansions are the ones in common use.
 | 11000 | 1100011 | BRANCH | Branch | Compare two registers and branch if the condition holds | B |
 | 11001 | 1100111 | JALR | Jump And Link Register | Jump to rs1 + constant, save the return address in rd | I |
 | 11011 | 1101111 | JAL | Jump And Link | Jump to pc + constant, save the return address in rd | J |
-| 11100 | 1110011 | SYSTEM | System | Calls to the execution environment and the debugger (ECALL, EBREAK) | I |
+| 11100 | 1110011 | SYSTEM | System | Calls to the execution environment and the debugger (ECALL, EBREAK), the CSR instructions (Zicsr) and MRET | I |
 
 Any other opcode is not RV32I.
 
@@ -75,7 +83,7 @@ Register fields never move between formats. Fields also cross byte boundaries: o
 | BRANCH | 000 BEQ<br>001 BNE<br>100 BLT<br>101 BGE<br>110 BLTU<br>111 BGEU | |
 | JALR | 000 | |
 | MISC-MEM | 000 FENCE | Bits 20–31 hold fm, pred and succ (4 bits each) |
-| SYSTEM | 000 | Bits 20–31 = 0 means ECALL, 1 means EBREAK |
+| SYSTEM | 000 ECALL/EBREAK/MRET<br>001 CSRRW<br>010 CSRRS<br>011 CSRRC<br>101 CSRRWI<br>110 CSRRSI<br>111 CSRRCI | With funct3 000, bits 20–31 select the instruction: `0x000` ECALL, `0x001` EBREAK, `0x302` MRET. rd and rs1 must be 0. funct3 100 is reserved |
 
 Bit 30 is the only bit that separates ADD from SUB, SRL from SRA, and SRLI from SRAI.
 
@@ -111,6 +119,98 @@ J   imm[0] = 0;
     imm[15:19] = rs1[0:4];
     imm[20] = funct7[6]
 ```
+
+## Zicsr: CSR instructions
+Control and status registers (CSRs) are a separate set of up to 4,096 registers, numbered by a 12-bit address. They are not x0–x31. The CSR instructions read and write them atomically.
+
+All six use the I format with the SYSTEM opcode. The fields have these meanings:
+
+```
+csr[0:4] = rs2[0:4];
+csr[5:11] = funct7[0:6]     (the CSR address is bits 20–31, not sign-extended)
+
+uimm[0:4] = rs1[0:4]        (the *I variants use the rs1 field as a 5-bit constant, zero-extended)
+```
+
+| funct3 | Instruction | Effect | Skips |
+|---|---|---|---|
+| 001 | CSRRW | rd = CSR; CSR = rs1 | the read when rd = x0 |
+| 010 | CSRRS | rd = CSR; CSR = CSR \| rs1 (set bits) | the write when rs1 = x0 |
+| 011 | CSRRC | rd = CSR; CSR = CSR & ~rs1 (clear bits) | the write when rs1 = x0 |
+| 101 | CSRRWI | rd = CSR; CSR = uimm | the read when rd = x0 |
+| 110 | CSRRSI | rd = CSR; CSR = CSR \| uimm | the write when uimm = 0 |
+| 111 | CSRRCI | rd = CSR; CSR = CSR & ~uimm | the write when uimm = 0 |
+
+rd gets the CSR's old value in every case. The "Skips" column matters for CSRs whose read or write has side effects, and for read-only CSRs: `csrr rd, mhartid` is CSRRS with rs1 = x0, so it must not count as a write.
+
+Assembler shorthands used by riscv-tests:
+
+| Written as | Instruction |
+|---|---|
+| `csrr rd, csr` | `csrrs rd, csr, x0` |
+| `csrw csr, rs` | `csrrw x0, csr, rs` |
+| `csrs csr, rs` | `csrrs x0, csr, rs` |
+| `csrc csr, rs` | `csrrc x0, csr, rs` |
+| `csrwi csr, imm` | `csrrwi x0, csr, imm` |
+| `csrsi csr, imm` | `csrrsi x0, csr, imm` |
+| `csrci csr, imm` | `csrrci x0, csr, imm` |
+
+### CSR address convention
+The address itself says who may use the CSR:
+
+| Address bits | Meaning |
+|---|---|
+| 8–9 | Lowest privilege level that may access it: `00` user, `01` supervisor, `10` hypervisor, `11` machine |
+| 10–11 | `11` means read-only. Any other value means read/write |
+
+Writing a read-only CSR, accessing a CSR from too low a privilege level, or accessing a CSR that doesn't exist raises an illegal-instruction exception.
+
+## Machine mode for riscv-tests
+### CSRs
+| Address | Name | Used for |
+|---|---|---|
+| `0x300` | `mstatus` | Machine status: MIE (bit 3), MPIE (bit 7), MPP (bits 11–12) |
+| `0x302` | `medeleg` | Exception delegation. Written with 0, so nothing is delegated |
+| `0x303` | `mideleg` | Interrupt delegation. Written with 0 |
+| `0x304` | `mie` | Interrupt enables. Written with 0 |
+| `0x305` | `mtvec` | Trap vector: BASE in bits 2–31, MODE in bits 0–1 (0 = every trap goes to BASE) |
+| `0x341` | `mepc` | Address of the instruction that trapped, and where MRET returns to |
+| `0x342` | `mcause` | Why the trap happened (see exception codes) |
+| `0x343` | `mtval` | Extra trap information, for example the faulting address. 0 is allowed |
+| `0xF14` | `mhartid` | Hart (core) number. Read-only, 0 for a single-core VM |
+
+The `p` environment also writes `satp` (`0x180`), `pmpcfg0` (`0x3A0`), `pmpaddr0` (`0x3B0`) and `mnstatus` (`0x744`, Smrnmi). It sets `mtvec` to the next instruction before each of these writes, so a VM without them can raise an illegal-instruction exception and the test continues.
+
+### Exception codes (`mcause`, bit 31 = 0)
+| Code | Exception |
+|---|---|
+| 0 | Instruction address misaligned |
+| 2 | Illegal instruction |
+| 3 | Breakpoint (EBREAK) |
+| 4 | Load address misaligned |
+| 6 | Store address misaligned |
+| 8 | ECALL from user mode |
+| 11 | ECALL from machine mode |
+
+### Taking a trap
+1. `mepc` = address of the instruction that caused it. For ECALL this is the ECALL itself, not the next instruction.
+2. `mcause` = exception code. `mtval` = extra information, or 0.
+3. `mstatus`: MPIE = MIE, MIE = 0, MPP = the privilege level the hart was in.
+4. Privilege level = machine.
+5. PC = `mtvec` BASE.
+
+### MRET (`0x30200073`)
+1. PC = `mepc`.
+2. Privilege level = MPP.
+3. `mstatus`: MIE = MPIE, MPIE = 1, MPP = user.
+
+### What the `p` environment does with them
+1. `reset_vector` clears x1–x31, checks `mhartid`, writes the optional CSRs, and sets `mtvec` to `trap_vector`.
+2. It clears `mstatus`, so MPP = user, puts the first test's address in `mepc`, and runs MRET. The tests run in user mode.
+3. `RVTEST_PASS` and `RVTEST_FAIL` put 93 in `a7` and run ECALL. The trap arrives at `trap_vector` with `mcause` = 8.
+4. `trap_vector` writes TESTNUM (`gp`) to the `tohost` symbol: 1 means pass, and otherwise the value is `(test number << 1) | 1`. The VM stops when `tohost` is written.
+
+`RVTEST_CODE_END` is `unimp`, which is `csrrw x0, cycle, x0` (`0xC0001073`). `cycle` is read-only, so it always raises an illegal-instruction exception. It is only reached if a test falls through.
 
 ## Worked example
 `0x00830233`:

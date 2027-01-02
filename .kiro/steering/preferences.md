@@ -8,9 +8,10 @@
 
 ## Scope
 
-- RV32I base integer instructions only, as described in the handover (`src/HomemadeSoftware.RiscV.Library/notes.md`).
+- RV32I base integer instructions, plus the Zicsr extension and the machine-mode features the riscv-tests `p` environment needs (MRET, traps to `mtvec`, the machine-mode CSRs), as described in the handover (`src/HomemadeSoftware.RiscV.Library/notes.md`).
+- Compressed instructions, M, A, F, D, Zifencei, supervisor mode, virtual memory and interrupts are out of scope.
 
 ## Tooling
 
-- GCC is the reference assembler, run from the `riscv-gcc:local` Docker image (Ubuntu 24.04, `gcc-riscv64-unknown-elf`, binutils, `make`). Assemble with `-march=rv32i -mabi=ilp32`.
+- GCC is the reference assembler, run from the `riscv-gcc:local` Docker image (Ubuntu 24.04, `gcc-riscv64-unknown-elf`, binutils, `make`). Assemble with `-march=rv32i_zicsr -mabi=ilp32`.
 - Write branch and jump targets with labels, as riscv-tests does, not absolute addresses or numeric offsets.
