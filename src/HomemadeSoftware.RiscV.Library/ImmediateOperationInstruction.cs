@@ -8,37 +8,31 @@ namespace HomemadeSoftware.RiscV.Library
     {
         private const UInt16 Bit5Mask = 0b0100000;
 
-        private readonly bool bit5Set;
-
-        public byte Rd { get; }
-
-        public byte Rs1 { get; }
-
-        public UInt32 Immediate { get; }
-
-        public byte Shamt { get; }
-
-        public bool IsShiftRightArithmetic => InstructionType == OperationType.ShiftRight && bit5Set;
+        private readonly byte _rd;
+        private readonly byte _rs1;
+        private readonly UInt32 _immediate;
+        private readonly byte _shamt;
+        private readonly bool _bit5Set;
 
         public ImmediateOperationInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7) : base(funct3)
         {
-            Rd = rd;
-            Rs1 = rs1;
+            _rd = rd;
+            _rs1 = rs1;
 
-            UInt32 immediate = 0;
-            immediate = BitCopier.SetBits(immediate, 0, 4, rs2, 0);
-            immediate = BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
-            Immediate = immediate;
+            _immediate = BitCopier.SetBits(_immediate, 0, 4, rs2, 0);
+            _immediate = BitCopier.SetBits(_immediate, 5, 11, funct7, 0, true);
 
             // For the shifts, rs2 holds the shift amount and funct7[5] selects SRAI
-            if (InstructionType == OperationType.ShiftLeftLogical || InstructionType == OperationType.ShiftRight)
+            if (IsShift)
             {
-                Shamt = rs2;
-                bit5Set = (funct7 & Bit5Mask) == Bit5Mask;
+                _shamt = rs2;
+                _bit5Set = (funct7 & Bit5Mask) == Bit5Mask;
             }
 
             Validate(funct7);
         }
+
+        private bool IsShift => InstructionType == OperationType.ShiftLeftLogical || InstructionType == OperationType.ShiftRight;
 
         private void Validate(UInt16 funct7)
         {
@@ -63,6 +57,29 @@ namespace HomemadeSoftware.RiscV.Library
                     // Only the shifts have a funct7. For the other operations these bits are part of the immediate.
                     break;
             }
+        }
+
+        public override string ToString()
+        {
+            // objdump writes shift amounts in hex and other immediates in signed decimal
+            var operand = IsShift ? Hex(_shamt) : Signed(_immediate);
+            return $"{Mnemonic()} {Register(_rd)},{Register(_rs1)},{operand}";
+        }
+
+        private string Mnemonic()
+        {
+            return InstructionType switch
+            {
+                OperationType.AddSub => "addi",
+                OperationType.ShiftLeftLogical => "slli",
+                OperationType.SetLessThan => "slti",
+                OperationType.SetLessThanUnsigned => "sltiu",
+                OperationType.XOr => "xori",
+                OperationType.ShiftRight => _bit5Set ? "srai" : "srli",
+                OperationType.Or => "ori",
+                OperationType.And => "andi",
+                _ => throw new InvalidOperationException("Immediate operation has an operation type without a mnemonic."),
+            };
         }
     }
 }

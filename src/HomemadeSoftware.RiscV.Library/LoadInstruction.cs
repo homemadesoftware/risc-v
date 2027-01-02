@@ -8,34 +8,47 @@ namespace HomemadeSoftware.RiscV.Library
     {
         static private readonly HashSet<LoadInstructionType> definedTypes = [.. Enum.GetValues<LoadInstructionType>()];
 
-        public LoadInstructionType InstructionType { get; }
-
-        public byte Rd { get; }
-
-        public byte Rs1 { get; }
-
-        public UInt32 Immediate { get; }
+        private readonly LoadInstructionType _instructionType;
+        private readonly byte _rd;
+        private readonly byte _rs1;
+        private readonly UInt32 _immediate;
 
         public LoadInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
-            InstructionType = (LoadInstructionType)funct3;
-            Rd = rd;
-            Rs1 = rs1;
+            _instructionType = (LoadInstructionType)funct3;
+            _rd = rd;
+            _rs1 = rs1;
 
-            UInt32 immediate = 0;
-            immediate = BitCopier.SetBits(immediate, 0, 4, rs2, 0);
-            immediate = BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
-            Immediate = immediate;
+            _immediate = BitCopier.SetBits(_immediate, 0, 4, rs2, 0);
+            _immediate = BitCopier.SetBits(_immediate, 5, 11, funct7, 0, true);
 
             Validate();
         }
 
         private void Validate()
         {
-            if (!definedTypes.Contains(InstructionType))
+            if (!definedTypes.Contains(_instructionType))
             {
                 throw new InvalidRv32InstructonException("Load instruction has a funct3 value that does not define a load type.");
             }
+        }
+
+        public override string ToString()
+        {
+            return $"{Mnemonic()} {Register(_rd)},{Signed(_immediate)}({Register(_rs1)})";
+        }
+
+        private string Mnemonic()
+        {
+            return _instructionType switch
+            {
+                LoadInstructionType.LoadByte => "lb",
+                LoadInstructionType.LoadHalfWord => "lh",
+                LoadInstructionType.LoadWord => "lw",
+                LoadInstructionType.LoadByteUnsigned => "lbu",
+                LoadInstructionType.LoadHalfWordUnsigned => "lhu",
+                _ => throw new InvalidOperationException("Load instruction has a load type without a mnemonic."),
+            };
         }
 
         public enum LoadInstructionType : byte

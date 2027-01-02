@@ -8,34 +8,45 @@ namespace HomemadeSoftware.RiscV.Library
     {
         static private readonly HashSet<StoreInstructionType> definedTypes = [.. Enum.GetValues<StoreInstructionType>()];
 
-        public StoreInstructionType InstructionType { get; }
-
-        public byte Rs1 { get; }
-
-        public byte Rs2 { get; }
-
-        public UInt32 Immediate { get; }
+        private readonly StoreInstructionType _instructionType;
+        private readonly byte _rs1;
+        private readonly byte _rs2;
+        private readonly UInt32 _immediate;
 
         public StoreInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
-            InstructionType = (StoreInstructionType)funct3;
-            Rs1 = rs1;
-            Rs2 = rs2;
+            _instructionType = (StoreInstructionType)funct3;
+            _rs1 = rs1;
+            _rs2 = rs2;
 
-            UInt32 immediate = 0;
-            immediate = BitCopier.SetBits(immediate, 0, 4, rd, 0);
-            immediate = BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
-            Immediate = immediate;
+            _immediate = BitCopier.SetBits(_immediate, 0, 4, rd, 0);
+            _immediate = BitCopier.SetBits(_immediate, 5, 11, funct7, 0, true);
 
             Validate();
         }
 
         private void Validate()
         {
-            if (!definedTypes.Contains(InstructionType))
+            if (!definedTypes.Contains(_instructionType))
             {
                 throw new InvalidRv32InstructonException("Store instruction has a funct3 value that does not define a store type.");
             }
+        }
+
+        public override string ToString()
+        {
+            return $"{Mnemonic()} {Register(_rs2)},{Signed(_immediate)}({Register(_rs1)})";
+        }
+
+        private string Mnemonic()
+        {
+            return _instructionType switch
+            {
+                StoreInstructionType.StoreByte => "sb",
+                StoreInstructionType.StoreHalfWord => "sh",
+                StoreInstructionType.StoreWord => "sw",
+                _ => throw new InvalidOperationException("Store instruction has a store type without a mnemonic."),
+            };
         }
 
         public enum StoreInstructionType : byte

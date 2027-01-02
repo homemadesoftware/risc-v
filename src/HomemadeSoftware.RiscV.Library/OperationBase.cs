@@ -8,7 +8,7 @@ namespace HomemadeSoftware.RiscV.Library
     {
         static private readonly HashSet<OperationType> definedTypes = [.. Enum.GetValues<OperationType>()];
 
-        public OperationType InstructionType { get; }
+        protected OperationType InstructionType { get; }
 
         protected OperationBase(byte funct3)
         {

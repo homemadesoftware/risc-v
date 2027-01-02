@@ -6,20 +6,23 @@ namespace HomemadeSoftware.RiscV.Library
 {
     public class AddUpperImmediateToPcInstruction : InstructionBase
     {
-        public byte Rd { get; }
-
-        public UInt32 Immediate { get; }
+        private readonly byte _rd;
+        private readonly UInt32 _immediate;
 
         public AddUpperImmediateToPcInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
-            Rd = rd;
+            _rd = rd;
 
-            UInt32 immediate = 0;
-            immediate = BitCopier.SetBits(immediate, 12, 14, funct3, 0);
-            immediate = BitCopier.SetBits(immediate, 15, 19, rs1, 0);
-            immediate = BitCopier.SetBits(immediate, 20, 24, rs2, 0);
-            immediate = BitCopier.SetBits(immediate, 25, 31, funct7, 0);
-            Immediate = immediate;
+            _immediate = BitCopier.SetBits(_immediate, 12, 14, funct3, 0);
+            _immediate = BitCopier.SetBits(_immediate, 15, 19, rs1, 0);
+            _immediate = BitCopier.SetBits(_immediate, 20, 24, rs2, 0);
+            _immediate = BitCopier.SetBits(_immediate, 25, 31, funct7, 0);
+        }
+
+        public override string ToString()
+        {
+            // objdump writes imm[12:31], the 20-bit constant, in hex
+            return $"auipc {Register(_rd)},{Hex(_immediate >> 12)}";
         }
     }
 }

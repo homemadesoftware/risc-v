@@ -6,22 +6,24 @@ namespace HomemadeSoftware.RiscV.Library
 {
     public class JumpAndLinkInstruction : InstructionBase
     {
-        public byte Rd { get; }
-
-        public UInt32 Immediate { get; }
+        private readonly byte _rd;
+        private readonly UInt32 _immediate;
 
         public JumpAndLinkInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
-            Rd = rd;
+            _rd = rd;
 
-            UInt32 immediate = 0;
-            immediate = BitCopier.SetBits(immediate, 1, 4, rs2, 1);
-            immediate = BitCopier.SetBits(immediate, 5, 10, funct7, 0);
-            immediate = BitCopier.SetBits(immediate, 11, 11, rs2, 0);
-            immediate = BitCopier.SetBits(immediate, 12, 14, funct3, 0);
-            immediate = BitCopier.SetBits(immediate, 15, 19, rs1, 0);
-            immediate = BitCopier.SetBits(immediate, 20, 20, funct7, 6, true);
-            Immediate = immediate;
+            _immediate = BitCopier.SetBits(_immediate, 1, 4, rs2, 1);
+            _immediate = BitCopier.SetBits(_immediate, 5, 10, funct7, 0);
+            _immediate = BitCopier.SetBits(_immediate, 11, 11, rs2, 0);
+            _immediate = BitCopier.SetBits(_immediate, 12, 14, funct3, 0);
+            _immediate = BitCopier.SetBits(_immediate, 15, 19, rs1, 0);
+            _immediate = BitCopier.SetBits(_immediate, 20, 20, funct7, 6, true);
+        }
+
+        public override string ToString()
+        {
+            return $"jal {Register(_rd)},{Signed(_immediate)}";
         }
     }
 }

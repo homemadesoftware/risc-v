@@ -8,24 +8,17 @@ namespace HomemadeSoftware.RiscV.Library
     {
         private const UInt16 Bit5Mask = 0b0100000;
 
-        private readonly bool bit5Set;
-
-        public byte Rd { get; }
-
-        public byte Rs1 { get; }
-
-        public byte Rs2 { get; }
-
-        public bool IsSubtraction => InstructionType == OperationType.AddSub && bit5Set;
-
-        public bool IsShiftRightArithmetic => InstructionType == OperationType.ShiftRight && bit5Set;
+        private readonly byte _rd;
+        private readonly byte _rs1;
+        private readonly byte _rs2;
+        private readonly bool _bit5Set;
 
         public RegisterOperationInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7) : base(funct3)
         {
-            Rd = rd;
-            Rs1 = rs1;
-            Rs2 = rs2;
-            bit5Set = (funct7 & Bit5Mask) == Bit5Mask;
+            _rd = rd;
+            _rs1 = rs1;
+            _rs2 = rs2;
+            _bit5Set = (funct7 & Bit5Mask) == Bit5Mask;
 
             Validate(funct7);
         }
@@ -46,12 +39,33 @@ namespace HomemadeSoftware.RiscV.Library
                     break;
 
                 default:
-                    if (bit5Set)
+                    if (_bit5Set)
                     {
                         throw new InvalidRv32InstructonException("Register operation has funct7[5] set, which is only valid for SUB and SRA.");
                     }
                     break;
             }
+        }
+
+        public override string ToString()
+        {
+            return $"{Mnemonic()} {Register(_rd)},{Register(_rs1)},{Register(_rs2)}";
+        }
+
+        private string Mnemonic()
+        {
+            return InstructionType switch
+            {
+                OperationType.AddSub => _bit5Set ? "sub" : "add",
+                OperationType.ShiftLeftLogical => "sll",
+                OperationType.SetLessThan => "slt",
+                OperationType.SetLessThanUnsigned => "sltu",
+                OperationType.XOr => "xor",
+                OperationType.ShiftRight => _bit5Set ? "sra" : "srl",
+                OperationType.Or => "or",
+                OperationType.And => "and",
+                _ => throw new InvalidOperationException("Register operation has an operation type without a mnemonic."),
+            };
         }
     }
 }

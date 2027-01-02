@@ -9,22 +9,21 @@ namespace HomemadeSoftware.RiscV.Library
         static private readonly HashSet<SystemInstructionType> definedTypes = [.. Enum.GetValues<SystemInstructionType>()];
         static private readonly HashSet<PrivilegedInstructionType> definedPrivilegedTypes = [.. Enum.GetValues<PrivilegedInstructionType>()];
 
-        public SystemInstructionType InstructionType { get; }
-
-        public PrivilegedInstructionType PrivilegedType { get; }
+        private readonly SystemInstructionType _instructionType;
+        private readonly PrivilegedInstructionType _privilegedType;
 
         public SystemInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
-            InstructionType = (SystemInstructionType)funct3;
+            _instructionType = (SystemInstructionType)funct3;
 
             // funct12[0:4] = rs2[0:4]; funct12[5:11] = funct7[0:6]. With funct3 000 it selects ECALL or EBREAK.
             UInt32 funct12 = 0;
             funct12 = BitCopier.SetBits(funct12, 0, 4, rs2, 0);
             funct12 = BitCopier.SetBits(funct12, 5, 11, funct7, 0);
 
-            if (InstructionType == SystemInstructionType.PrivilegedInstruction)
+            if (_instructionType == SystemInstructionType.PrivilegedInstruction)
             {
-                PrivilegedType = (PrivilegedInstructionType)funct12;
+                _privilegedType = (PrivilegedInstructionType)funct12;
             }
 
             Validate(rd, rs1);
@@ -32,15 +31,15 @@ namespace HomemadeSoftware.RiscV.Library
 
         private void Validate(byte rd, byte rs1)
         {
-            if (!definedTypes.Contains(InstructionType))
+            if (!definedTypes.Contains(_instructionType))
             {
                 throw new InvalidRv32InstructonException("System instruction has a funct3 value that is not supported.");
             }
 
-            switch (InstructionType)
+            switch (_instructionType)
             {
                 case SystemInstructionType.PrivilegedInstruction:
-                    if (!definedPrivilegedTypes.Contains(PrivilegedType))
+                    if (!definedPrivilegedTypes.Contains(_privilegedType))
                     {
                         throw new InvalidRv32InstructonException("System instruction has a funct12 value that is not supported.");
                     }
@@ -50,6 +49,16 @@ namespace HomemadeSoftware.RiscV.Library
                     }
                     break;
             }
+        }
+
+        public override string ToString()
+        {
+            return _privilegedType switch
+            {
+                PrivilegedInstructionType.EnvironmentCall => "ecall",
+                PrivilegedInstructionType.EnvironmentBreak => "ebreak",
+                _ => throw new InvalidOperationException("System instruction has a privileged type without a mnemonic."),
+            };
         }
 
         public enum SystemInstructionType : byte
