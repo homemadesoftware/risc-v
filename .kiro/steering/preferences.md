@@ -13,5 +13,5 @@
 
 ## Tooling
 
-- GCC is the reference assembler, run from the `riscv-gcc:local` Docker image (Ubuntu 24.04, `gcc-riscv64-unknown-elf`, binutils, `make`). Assemble with `-march=rv32i_zicsr -mabi=ilp32`.
+- GCC is the reference assembler: the native xPack `riscv-none-elf-gcc` 15.2.0 (see `status.md` for the path). The `riscv-gcc:local` Docker image is an alternative. Assemble with `-march=rv32i_zicsr -mabi=ilp32`.
 - Write branch and jump targets with labels, as riscv-tests does, not absolute addresses or numeric offsets.

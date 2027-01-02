@@ -61,7 +61,16 @@ namespace HomemadeSoftware.RiscV.Library
 
         public override void Execute(IVirtualMachine vm, ref IHart hart)
         {
-            throw new NotImplementedException();
+            switch (InstructionType)
+            {
+                case OperationType.AddSub:
+                    var result = hart.GetRegisterValue(_rs1) + _immediate;
+                    hart.SetRegister(_rd, result);
+                    break;
+
+                default:
+                    throw new NotImplementedException();
+            }
         }
 
         public override string ToString()
