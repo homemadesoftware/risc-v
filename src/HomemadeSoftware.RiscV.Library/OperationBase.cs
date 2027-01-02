@@ -1,45 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using static HomemadeSoftware.RiscV.Library.OperationBase;
 
 namespace HomemadeSoftware.RiscV.Library
 {
     public abstract class OperationBase : InstructionBase
     {
-        protected bool Bit5set { get; private set; }
-
         static private readonly HashSet<OperationTypes> definedOperationTypes = [.. Enum.GetValues<OperationTypes>()];
 
-        public OperationBase(byte funct3, UInt16 funct7)
+        public OperationBase(byte funct3)
         {
-            ValidateAndAssign(funct3, funct7);
+            ValidateAndAssign(funct3);
         }
 
-        private void ValidateAndAssign(byte funct3, UInt16 funct7)
+        private void ValidateAndAssign(byte funct3)
         {
             OperationType = (OperationTypes)funct3;
             if (!definedOperationTypes.Contains(OperationType))
             {
                 throw new InvalidRv32InstructonException("Operation instruction has a funct3 value that is invalid");
             }
-            
-            const byte mask5 = 0b0100000;
-            Bit5set = ((funct7 & mask5) == mask5);
 
-            switch (OperationType)
-            {
-                case OperationTypes.AddSub:
-                case OperationTypes.ShiftRight:
-                    break;
-
-                default:
-                    if (Bit5set)
-                    {
-                        throw new InvalidRv32InstructonException("Operation instruction has a funct7 with bit 5 set that is invalid");
-                    }
-                    break;
-            }
+            // funct7 rules differ between OP and OP-IMM, so each derived class validates funct7 itself
         }
 
         public OperationTypes OperationType { get; private set; }

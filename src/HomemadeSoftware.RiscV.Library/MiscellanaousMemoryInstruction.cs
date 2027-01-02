@@ -8,23 +8,23 @@ namespace HomemadeSoftware.RiscV.Library
     public class MiscellanaousMemoryInstruction : InstructionBase
     {
         static private readonly HashSet<MiscellanaousMemoryInstructionType> definedTypes = [.. Enum.GetValues<MiscellanaousMemoryInstructionType>()];
+        
+        public MiscellanaousMemoryInstructionType InstructionType { get; private set; }
+
 
         public MiscellanaousMemoryInstruction(byte funct3)
         {
-            InstructionType = (MiscellanaousMemoryInstructionType)funct3;
-
-            Validate(funct3);
+            ValidateAndAssign(funct3);
         }
 
-        static internal void Validate(byte funct3)
+        private void ValidateAndAssign(byte funct3)
         {
+            InstructionType = (MiscellanaousMemoryInstructionType)funct3;
             if (!definedTypes.Contains((MiscellanaousMemoryInstructionType)funct3))
             {
                 throw new InvalidRv32InstructonException("Miscellaneous memory instruction has a funct3 value that does not define a memory ordering instruction.");
             }
         }
-
-        public MiscellanaousMemoryInstructionType InstructionType { get; init; }
 
         public enum MiscellanaousMemoryInstructionType : byte
         {

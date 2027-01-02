@@ -10,32 +10,30 @@ namespace HomemadeSoftware.RiscV.Library
 
         private readonly byte rs1;
         private readonly byte rs2;
-        private readonly byte funct3;
-
         private readonly UInt32 immediate;
+
+        public StoreInstructionType InstructionType { get; private set; }
 
         public StoreInstruction(byte rd, byte rs1, byte rs2, byte funct3, UInt16 funct7)
         {
             this.rs1 = rs1;
             this.rs2 = rs2;
-            this.funct3 = funct3;
-            InstructionType = (StoreInstructionType)funct3;
-
             immediate = BitCopier.SetBits(immediate, 0, 4, rd, 0);
             immediate = BitCopier.SetBits(immediate, 5, 11, funct7, 0, true);
 
-            Validate(funct3);
+            ValidateAndAssign(funct3);
         }
 
-        static internal void Validate(byte funct3)
+        private void ValidateAndAssign(byte funct3)
         {
-            if (!definedTypes.Contains((StoreInstructionType)funct3))
+            InstructionType = (StoreInstructionType)funct3;
+            if (!definedTypes.Contains(InstructionType))
             {
                 throw new InvalidRv32InstructonException("Store instruction has a funct3 value that does not define a store type.");
             }
         }
 
-        public StoreInstructionType InstructionType { get; init; }
+        
 
 
 
