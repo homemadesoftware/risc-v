@@ -30,7 +30,7 @@ Keep this file current. Update it when a design decision changes or a next step 
 ### Virtual machine
 - `IVirtualMachine`: `MemorySize`, `FetchInstruction`, `ReadWord`, `WriteWord`, `Harts`, `SystemCall(ref IHart)`. Memory is only reached through methods, so protection and memory-mapped I/O can be added later.
 - `IHart`: registers and PC through methods (`GetRegisterValue`, `SetRegister`, `GetProgramCounter`, `SetProgramCounter`), so accesses can be trapped later.
-- `VirtualMachines/SimpleTestMachine`: one hart, starts at PC 0, adds 4 after each instruction, stops at the first ECALL.
+- `VirtualMachines/SimpleTestMachine`: one hart, starts at PC 0, adds 4 after each instruction, stops at the first ECALL. `Execute(maxInstructions)` throws if no ECALL is reached within that many instructions.
 
 ### ELF loader
 - Accepts only ELF32, RISC-V, `ET_EXEC`. Keeps every program header and every section header.
@@ -49,9 +49,9 @@ Keep this file current. Update it when a design decision changes or a next step 
 
 ## Next steps
 
-1. `Execute` for the remaining instructions, each with a small `SimpleTestMachineTests` program. This is the baseline. Done so far: ADDI, ADD, ECALL.
+1. `Execute` for the remaining instructions, each with a small `SimpleTestMachineTests` program. This is the baseline. Done so far: all OP and OP-IMM operations (through `OperationBase.Compute`), LUI, SW, LW, BNE, ECALL.
 2. Byte and halfword memory accessors.
-3. Decide who owns the PC. The loop adds 4 today, so branches and jumps would double-advance.
+3. PC (decided for now): the machine loop adds 4 after every instruction, so a taken branch sets the PC to target - 4. JAL, JALR and traps will need the same, or the decision revisited.
 4. Decide where writes to x0 are discarded.
 5. Zicsr (six CSR instructions) and MRET in `SystemInstruction`, with a CSR store. ECALL as exit: `a7` = 93, result in `a0` (0 = pass, otherwise `(test << 1) | 1`).
 6. Load an ELF's `LOAD` segments into VM memory at their addresses and start at `e_entry`. riscv-tests needs memory at `0x80000000`.

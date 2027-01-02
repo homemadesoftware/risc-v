@@ -59,12 +59,12 @@ namespace HomemadeSoftware.RiscV.Library.VirtualMachines
             _systemCall[hart.Index] = true;
         }
 
-        public void Execute()
+        public void Execute(int maxInstructions)
         {
             var hartIndex = 0;
             var firstHart = Harts[hartIndex];
             firstHart.SetProgramCounter(0);
-            while (true)
+            for (int i = 0; i < maxInstructions; ++i)
             {
                 var pc = firstHart.GetProgramCounter();
                 UInt32 binaryInstruction = FetchInstruction(pc);
@@ -77,6 +77,7 @@ namespace HomemadeSoftware.RiscV.Library.VirtualMachines
                 // Otherwise advance?
                 firstHart.SetProgramCounter(firstHart.GetProgramCounter() + 4);
             }
+            throw new InvalidOperationException("Virtual machine seems to have hung");
         }
 
         

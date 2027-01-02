@@ -10,6 +10,8 @@ namespace HomemadeSoftware.RiscV.Library.Tests
     public class SimpleTestMachineTests(ITestOutputHelper output)
     {
         private const int ImageSize = 128;
+        private const int MaxInstructions = 128;
+
 
         // riscv-none-elf-gcc -march=rv32i -mabi=ilp32 -c simple.s
         // riscv-none-elf-objdump -d -M numeric,no-aliases simple.o
@@ -59,6 +61,17 @@ namespace HomemadeSoftware.RiscV.Library.Tests
 
         private const UInt32 StoreThenLoadWordAddress = 72;
 
+        // riscv-none-elf-gcc -march=rv32i -mabi=ilp32 -c branch-loop.s
+        // riscv-none-elf-objdump -d -M numeric,no-aliases branch-loop.o
+        private static readonly UInt32[] BranchLoopProgram =
+        [
+            0x00000093,     // addi x1,x0,0          x1 = 0, the counter
+            0x00500113,     // addi x2,x0,5          x2 = 5, the limit
+            0x00108093,     // loop: addi x1,x1,1    x1 = x1 + 1
+            0xFE209EE3,     // bne x1,x2,-4          back to loop while x1 != x2
+            0x00000073,     // ecall
+        ];
+
         [Fact]
         public void Execute_AddTwoImmediatesThenEcall_StopsAtEcallWithSum()
         {
@@ -66,7 +79,7 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             WriteDisassembly(image, AddTwoImmediatesProgram.Length);
 
             var machine = new SimpleTestMachine(image, 1);
-            machine.Execute();
+            machine.Execute(MaxInstructions);
 
             var hart = machine.Harts[0];
             Assert.Equal(5u, hart.GetRegisterValue(1));
@@ -82,7 +95,7 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             WriteDisassembly(image, LoadUpperImmediateThenSubtractProgram.Length);
 
             var machine = new SimpleTestMachine(image, 1);
-            machine.Execute();
+            machine.Execute(MaxInstructions);
 
             var hart = machine.Harts[0];
             Assert.Equal(0x12345678u, hart.GetRegisterValue(1));
@@ -98,7 +111,7 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             WriteDisassembly(image, SignedAndUnsignedProgram.Length);
 
             var machine = new SimpleTestMachine(image, 1);
-            machine.Execute();
+            machine.Execute(MaxInstructions);
 
             var hart = machine.Harts[0];
             Assert.Equal(0xFFFFFFF8u, hart.GetRegisterValue(1));
@@ -117,12 +130,27 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             WriteDisassembly(image, StoreThenLoadWordProgram.Length);
 
             var machine = new SimpleTestMachine(image, 1);
-            machine.Execute();
+            machine.Execute(MaxInstructions);
 
             var hart = machine.Harts[0];
             Assert.Equal(0x12345678u, machine.ReadWord(StoreThenLoadWordAddress));
             Assert.Equal(0x12345678u, hart.GetRegisterValue(3));
             Assert.Equal(0x14u, hart.GetProgramCounter());
+        }
+
+        [Fact]
+        public void Execute_BranchLoopCountsToFive_StopsAtEcallWithCounterAtLimit()
+        {
+            var image = CreateImage(BranchLoopProgram);
+            WriteDisassembly(image, BranchLoopProgram.Length);
+
+            var machine = new SimpleTestMachine(image, 1);
+            machine.Execute(MaxInstructions);
+
+            var hart = machine.Harts[0];
+            Assert.Equal(5u, hart.GetRegisterValue(1));
+            Assert.Equal(5u, hart.GetRegisterValue(2));
+            Assert.Equal(0x10u, hart.GetProgramCounter());
         }
 
         #region Infrastructure

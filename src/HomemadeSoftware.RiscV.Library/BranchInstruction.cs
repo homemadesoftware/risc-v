@@ -37,7 +37,25 @@ namespace HomemadeSoftware.RiscV.Library
 
         public override void Execute(IVirtualMachine vm, ref IHart hart)
         {
-            throw new NotImplementedException();
+            var val1 = hart.GetRegisterValue(_rs1);
+            var val2 = hart.GetRegisterValue(_rs2);
+
+            bool shouldBranch;
+            switch (_instructionType)
+            {
+                case BranchInstructionType.BranchIfNotEqual:
+
+                    shouldBranch = val1 != val2;
+                    break;
+
+                default:
+                    throw new NotImplementedException();
+            }
+
+            if (shouldBranch)
+            {
+                hart.SetProgramCounter((UInt32)((Int32)hart.GetProgramCounter() + (Int32)_immediate - 4));
+            }
         }
 
         public override string ToString()
