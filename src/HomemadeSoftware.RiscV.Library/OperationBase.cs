@@ -1,34 +1,50 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using static HomemadeSoftware.RiscV.Library.OperationBase;
 
 namespace HomemadeSoftware.RiscV.Library
 {
     public abstract class OperationBase : InstructionBase
     {
-        protected readonly bool bit5set;
+        protected bool Bit5set { get; private set; }
 
-        protected const byte mask5 = 0b0100000;
-
-        protected const UInt16 Funct7Base = 0b0000000;
-        protected const UInt16 Funct7Alternate = 0b0100000;
-
-        static protected readonly HashSet<OperationTypes> definedOperationTypes = [.. Enum.GetValues<OperationTypes>()];
+        static private readonly HashSet<OperationTypes> definedOperationTypes = [.. Enum.GetValues<OperationTypes>()];
 
         public OperationBase(byte funct3, UInt16 funct7)
         {
-            OperationType = (OperationTypes)funct3;
-            bit5set = ((funct7 & mask5) == mask5);
+            ValidateAndAssign(funct3, funct7);
         }
 
-        public OperationTypes OperationType { get; init; }
+        private void ValidateAndAssign(byte funct3, UInt16 funct7)
+        {
+            OperationType = (OperationTypes)funct3;
+            if (!definedOperationTypes.Contains(OperationType))
+            {
+                throw new InvalidRv32InstructonException("Operation instruction has a funct3 value that is invalid");
+            }
+            
+            const byte mask5 = 0b0100000;
+            Bit5set = ((funct7 & mask5) == mask5);
+
+            switch (OperationType)
+            {
+                case OperationTypes.AddSub:
+                case OperationTypes.ShiftRight:
+                    break;
+
+                default:
+                    if (Bit5set)
+                    {
+                        throw new InvalidRv32InstructonException("Operation instruction has a funct7 with bit 5 set that is invalid");
+                    }
+                    break;
+            }
+        }
+
+        public OperationTypes OperationType { get; private set; }
 
         
-        public bool IsShiftRightArithmetic()
-        {
-            return bit5set;
-        }
-
         /*  
          *  000 ADD/SUB
          *  001 SLL
