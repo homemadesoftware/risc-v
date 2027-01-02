@@ -95,6 +95,17 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             0x00000073,     // ecall
         ];
 
+        // riscv-none-elf-gcc -march=rv32i -mabi=ilp32 -c fence.s
+        // riscv-none-elf-objdump -d -M numeric,no-aliases fence.o
+        private static readonly UInt32[] FenceProgram =
+        [
+            0x00100093,     // addi x1,x0,1
+            0x0FF0000F,     // fence iorw,iorw       orders all memory and I/O accesses
+            0x00200113,     // addi x2,x0,2
+            0x0310000F,     // fence rw,w            orders reads and writes before later writes
+            0x00000073,     // ecall
+        ];
+
         [Fact]
         public void Execute_AddTwoImmediatesThenEcall_StopsAtEcallWithSum()
         {
@@ -206,6 +217,21 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             Assert.Equal(0x00001004u, hart.GetRegisterValue(1));
             Assert.Equal(0x00000008u, hart.GetRegisterValue(2));
             Assert.Equal(0xFFFFF00Cu, hart.GetRegisterValue(3));
+            Assert.Equal(0x10u, hart.GetProgramCounter());
+        }
+
+        [Fact]
+        public void Execute_FenceBetweenInstructions_ContinuesToNextInstruction()
+        {
+            var image = CreateImage(FenceProgram);
+            WriteDisassembly(image, FenceProgram.Length);
+
+            var machine = new SimpleTestMachine(image, 1);
+            machine.Execute(MaxInstructions);
+
+            var hart = machine.Harts[0];
+            Assert.Equal(1u, hart.GetRegisterValue(1));
+            Assert.Equal(2u, hart.GetRegisterValue(2));
             Assert.Equal(0x10u, hart.GetProgramCounter());
         }
 

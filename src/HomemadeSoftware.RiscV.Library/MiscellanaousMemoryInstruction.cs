@@ -34,7 +34,8 @@ namespace HomemadeSoftware.RiscV.Library
 
         public override bool Execute(IVirtualMachine vm, ref IHart hart)
         {
-            throw new NotImplementedException();
+            // This is a NOOP
+            return true;
         }
 
         public override string ToString()
