@@ -84,6 +84,17 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             0x00008067,     // jalr x0,0(x1)         return to 0x8
         ];
 
+        // riscv-none-elf-gcc -march=rv32i -mabi=ilp32 -c auipc.s
+        // riscv-none-elf-objdump -d -M numeric,no-aliases auipc.o
+        private static readonly UInt32[] AddUpperImmediateToPcProgram =
+        [
+            0x00500013,     // addi x0,x0,5          the write to x0 is discarded
+            0x00001097,     // auipc x1,0x1          x1 = 0x4 + 0x1000     = 0x00001004
+            0x00000117,     // auipc x2,0x0          x2 = 0x8 + 0          = 0x00000008
+            0xFFFFF197,     // auipc x3,0xfffff      x3 = 0xC + 0xFFFFF000 = 0xFFFFF00C
+            0x00000073,     // ecall
+        ];
+
         [Fact]
         public void Execute_AddTwoImmediatesThenEcall_StopsAtEcallWithSum()
         {
@@ -179,6 +190,23 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             Assert.Equal(42u, hart.GetRegisterValue(10));
             Assert.Equal(42u, hart.GetRegisterValue(11));
             Assert.Equal(0xCu, hart.GetProgramCounter());
+        }
+
+        [Fact]
+        public void Execute_AddUpperImmediateToPc_AddsImmediateToOwnAddressAndKeepsX0Zero()
+        {
+            var image = CreateImage(AddUpperImmediateToPcProgram);
+            WriteDisassembly(image, AddUpperImmediateToPcProgram.Length);
+
+            var machine = new SimpleTestMachine(image, 1);
+            machine.Execute(MaxInstructions);
+
+            var hart = machine.Harts[0];
+            Assert.Equal(0u, hart.GetRegisterValue(0));
+            Assert.Equal(0x00001004u, hart.GetRegisterValue(1));
+            Assert.Equal(0x00000008u, hart.GetRegisterValue(2));
+            Assert.Equal(0xFFFFF00Cu, hart.GetRegisterValue(3));
+            Assert.Equal(0x10u, hart.GetProgramCounter());
         }
 
         #region Infrastructure

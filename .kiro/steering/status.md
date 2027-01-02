@@ -49,7 +49,7 @@ Keep this file current. Update it when a design decision changes or a next step 
 
 ## Next steps
 
-1. `Execute` for the remaining instructions, each with a small `SimpleTestMachineTests` program. This is the baseline. Done so far: all OP and OP-IMM operations (through `OperationBase.Compute`), LUI, SW, LW, BNE, JAL, JALR, ECALL.
+1. `Execute` for the remaining instructions, each with a small `SimpleTestMachineTests` program. This is the baseline. Done so far: all OP and OP-IMM operations (through `OperationBase.Compute`), LUI, AUIPC, SW, LW, BNE, JAL, JALR, ECALL. Still to do: BEQ, BLT, BGE, BLTU, BGEU, LB, LH, LBU, LHU, SB, SH, FENCE, EBREAK.
 2. Byte and halfword memory accessors.
 3. PC (decided): `Execute` returns `true` when the machine loop should add 4 to the PC. Taken branches, JAL and JALR set the real target and return `false`; ECALL also returns `false`, so the PC stays on it.
 4. x0 (decided): the hart's `SetRegisterValue` drops writes to register 0.

@@ -21,7 +21,10 @@ namespace HomemadeSoftware.RiscV.Library
 
         public override bool Execute(IVirtualMachine vm, ref IHart hart)
         {
-            throw new NotImplementedException();
+            var currentProgramCounter = hart.GetProgramCounter();
+            UInt32 targetAddress = (UInt32)(((Int32)currentProgramCounter + (Int32)_immediate));
+            hart.SetRegisterValue(_rd, targetAddress);
+            return true;
         }
 
         public override string ToString()
