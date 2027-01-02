@@ -44,7 +44,6 @@ namespace HomemadeSoftware.RiscV.Library
             switch (_instructionType)
             {
                 case BranchInstructionType.BranchIfNotEqual:
-
                     shouldBranch = val1 != val2;
                     break;
 

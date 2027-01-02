@@ -77,7 +77,7 @@ namespace HomemadeSoftware.RiscV.Library.VirtualMachines
                 // Otherwise advance?
                 firstHart.SetProgramCounter(firstHart.GetProgramCounter() + 4);
             }
-            throw new InvalidOperationException("Virtual machine seems to have hung");
+            throw new InvalidOperationException("Virtual machine did not reach a system call within the maximum number of instructions.");
         }
 
         
