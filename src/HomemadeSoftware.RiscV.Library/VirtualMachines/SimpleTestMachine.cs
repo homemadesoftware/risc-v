@@ -69,13 +69,15 @@ namespace HomemadeSoftware.RiscV.Library.VirtualMachines
                 var pc = firstHart.GetProgramCounter();
                 UInt32 binaryInstruction = FetchInstruction(pc);
                 var instruction = Rv32Decoder.DecodeInstruction(binaryInstruction);
-                instruction.Execute(this, ref firstHart);
+                bool advanceProgramCounter = instruction.Execute(this, ref firstHart);
                 if (_systemCall[hartIndex])
                 {
                     return;
                 }
-                // Otherwise advance?
-                firstHart.SetProgramCounter(firstHart.GetProgramCounter() + 4);
+                if (advanceProgramCounter)
+                {
+                    firstHart.SetProgramCounter(firstHart.GetProgramCounter() + 4);
+                }
             }
             throw new InvalidOperationException("Virtual machine did not reach a system call within the maximum number of instructions.");
         }
@@ -103,6 +105,10 @@ namespace HomemadeSoftware.RiscV.Library.VirtualMachines
 
             public UInt32 SetRegisterValue(int index, UInt32 value)
             {
+                if (index == 0)
+                {
+                    return 0;
+                }
                 return _registers[index] = value;
             }
 

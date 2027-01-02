@@ -72,6 +72,18 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             0x00000073,     // ecall
         ];
 
+        // riscv-none-elf-gcc -march=rv32i -mabi=ilp32 -c call-return.s
+        // riscv-none-elf-objdump -d -M numeric,no-aliases call-return.o
+        private static readonly UInt32[] CallAndReturnProgram =
+        [
+            0x01400513,     // addi x10,x0,20        x10 = 20
+            0x00C000EF,     // jal x1,12             call function at 0x10, x1 = 0x8
+            0x00050593,     // addi x11,x10,0        after the return: x11 = x10
+            0x00000073,     // ecall
+            0x01650513,     // function: addi x10,x10,22   x10 = 42
+            0x00008067,     // jalr x0,0(x1)         return to 0x8
+        ];
+
         [Fact]
         public void Execute_AddTwoImmediatesThenEcall_StopsAtEcallWithSum()
         {
@@ -151,6 +163,22 @@ namespace HomemadeSoftware.RiscV.Library.Tests
             Assert.Equal(5u, hart.GetRegisterValue(1));
             Assert.Equal(5u, hart.GetRegisterValue(2));
             Assert.Equal(0x10u, hart.GetProgramCounter());
+        }
+
+        [Fact]
+        public void Execute_CallFunctionAndReturn_StopsAtEcallWithResult()
+        {
+            var image = CreateImage(CallAndReturnProgram);
+            WriteDisassembly(image, CallAndReturnProgram.Length);
+
+            var machine = new SimpleTestMachine(image, 1);
+            machine.Execute(MaxInstructions);
+
+            var hart = machine.Harts[0];
+            Assert.Equal(0x8u, hart.GetRegisterValue(1));
+            Assert.Equal(42u, hart.GetRegisterValue(10));
+            Assert.Equal(42u, hart.GetRegisterValue(11));
+            Assert.Equal(0xCu, hart.GetProgramCounter());
         }
 
         #region Infrastructure

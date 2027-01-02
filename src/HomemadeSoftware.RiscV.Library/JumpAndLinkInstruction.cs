@@ -21,9 +21,12 @@ namespace HomemadeSoftware.RiscV.Library
             _immediate = BitCopier.SetBits(_immediate, 20, 20, funct7, 6, true);
         }
 
-        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        public override bool Execute(IVirtualMachine vm, ref IHart hart)
         {
-            throw new NotImplementedException();
+            uint currentProgramCounter = hart.GetProgramCounter();
+            hart.SetRegisterValue(_rd, currentProgramCounter + 4);
+            hart.SetProgramCounter((UInt32)((Int32)currentProgramCounter + (Int32)_immediate));
+            return false;
         }
 
         public override string ToString()

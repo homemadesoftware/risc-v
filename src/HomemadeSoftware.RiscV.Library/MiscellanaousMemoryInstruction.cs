@@ -32,7 +32,7 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
-        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        public override bool Execute(IVirtualMachine vm, ref IHart hart)
         {
             throw new NotImplementedException();
         }

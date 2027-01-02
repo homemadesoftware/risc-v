@@ -33,7 +33,7 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
-        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        public override bool Execute(IVirtualMachine vm, ref IHart hart)
         {
             switch (_instructionType)
             {
@@ -48,6 +48,8 @@ namespace HomemadeSoftware.RiscV.Library
                     throw new NotImplementedException();
 
             }
+
+            return true;
         }
 
         public override string ToString()

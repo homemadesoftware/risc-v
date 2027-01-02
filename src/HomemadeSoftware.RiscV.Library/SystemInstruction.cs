@@ -51,9 +51,10 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
-        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        public override bool Execute(IVirtualMachine vm, ref IHart hart)
         {
             vm.SystemCall(ref hart);
+            return false;
         }
 
         public override string ToString()

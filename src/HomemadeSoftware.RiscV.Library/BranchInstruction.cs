@@ -35,7 +35,7 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
-        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        public override bool Execute(IVirtualMachine vm, ref IHart hart)
         {
             var val1 = hart.GetRegisterValue(_rs1);
             var val2 = hart.GetRegisterValue(_rs2);
@@ -53,8 +53,10 @@ namespace HomemadeSoftware.RiscV.Library
 
             if (shouldBranch)
             {
-                hart.SetProgramCounter((UInt32)((Int32)hart.GetProgramCounter() + (Int32)_immediate - 4));
+                hart.SetProgramCounter((UInt32)((Int32)hart.GetProgramCounter() + (Int32)_immediate));
+                return false;
             }
+            return true;
         }
 
         public override string ToString()

@@ -59,9 +59,10 @@ namespace HomemadeSoftware.RiscV.Library
             }
         }
 
-        public override void Execute(IVirtualMachine vm, ref IHart hart)
+        public override bool Execute(IVirtualMachine vm, ref IHart hart)
         {
             hart.SetRegisterValue(_rd, Compute(hart.GetRegisterValue(_rs1), _immediate, _bit5Set, true, _shamt));
+            return true;
         }
 
         public override string ToString()
