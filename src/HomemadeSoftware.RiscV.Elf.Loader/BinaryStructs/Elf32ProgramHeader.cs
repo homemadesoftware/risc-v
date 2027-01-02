@@ -28,7 +28,20 @@ namespace HomemadeSoftware.RiscV.Elf.Loader.BinaryStructs
 
         public struct SupportedSegmentTypes
         {
-            public const int PT_LOAD = 1;		/* Loadable program segment */
+            public const UInt32 PT_NULL = 0;                    /* Program header table entry unused */
+            public const UInt32 PT_LOAD = 1;                    /* Loadable program segment */
+            public const UInt32 PT_DYNAMIC = 2;                 /* Dynamic linking information */
+            public const UInt32 PT_INTERP = 3;                  /* Program interpreter */
+            public const UInt32 PT_NOTE = 4;                    /* Auxiliary information */
+            public const UInt32 PT_SHLIB = 5;                   /* Reserved */
+            public const UInt32 PT_PHDR = 6;                    /* Entry for header table itself */
+            public const UInt32 PT_TLS = 7;                     /* Thread-local storage segment */
+            public const UInt32 PT_GNU_EH_FRAME = 0x6474e550;   /* GCC .eh_frame_hdr segment */
+            public const UInt32 PT_GNU_STACK = 0x6474e551;      /* Indicates stack executability */
+            public const UInt32 PT_GNU_RELRO = 0x6474e552;      /* Read-only after relocation */
+            public const UInt32 PT_GNU_PROPERTY = 0x6474e553;   /* GNU property */
+            public const UInt32 PT_GNU_SFRAME = 0x6474e554;     /* SFrame segment.  */
+            public const UInt32 PT_RISCV_ATTRIBUTES = 0x70000003; /* PT_LOPROC + 3, RISC-V attributes */
         }
 
     }

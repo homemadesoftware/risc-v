@@ -23,7 +23,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
             {
                 throw new InvalidOperationException("No name table found.");
             }
-            byte[] bytes = stringTable.EnsureSectionRead(Path);
+            byte[] bytes = stringTable.EnsureSectionRead();
             List<char> currentString = new List<char>();
             for (int i = stringIndex; i < bytes.Length; ++i)
             {
@@ -34,6 +34,13 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                 currentString.Add((char)bytes[i]);
             }
             throw new ElfLoaderException($"Cannot find a string at index: {stringIndex}");
+        }
+
+        internal void ReadFromFile(byte[] buffer, int offset, int size)
+        {
+            using FileStream f = new FileStream(Path, FileMode.Open, FileAccess.Read);
+            f.Seek(offset, SeekOrigin.Begin);
+            f.ReadExactly(buffer, 0, size);
         }
     }
 }

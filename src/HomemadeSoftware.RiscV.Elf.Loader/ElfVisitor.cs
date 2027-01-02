@@ -13,7 +13,7 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 
         // Column widths. Types fit the longest enum name, addresses and offsets fit "0x" plus 8 hex digits,
         // and sizes fit the largest 32-bit value in decimal.
-        private const int ProgramTypeWidth = 8;
+        private const int ProgramTypeWidth = 15;
         private const int SectionTypeWidth = 16;
         private const int HexWidth = 10;
         private const int SizeWidth = 10;

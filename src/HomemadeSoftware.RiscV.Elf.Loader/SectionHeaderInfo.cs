@@ -6,8 +6,6 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 {
     public class SectionHeaderInfo
     {
-        public required ElfInfo? ElfInfo { get; set; }
-
         public required UInt32 SectionNameIndex { get; init; }
 
         public required bool IsSectionNameTable { get; init; }
@@ -30,31 +28,45 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 
         public required SectionHeaderType SectionType { get; init; }
 
-        public byte[]? SectionBytes { get; private set; }
+        
+        private ElfInfo? _elf;
+
+        private byte[]? _sectionBytes;
+
+
+        public void SetElfInfo(ElfInfo elf)
+        {
+            _elf = elf;
+        }
+
 
         public string GetName
         {
             get
             {
-                if (ElfInfo == null)
-                {
-                    throw new InvalidOperationException("Cannot get section name when ElfInfo is null");
-                }
-                return ElfInfo.GetFromNameTable((int)SectionNameIndex);
+                var elf = EnsureElf();
+                return elf.GetFromNameTable((int)SectionNameIndex);
             }
         }
 
-        public byte[] EnsureSectionRead(string path)
+        public byte[] EnsureSectionRead()
         {
-            if (SectionBytes == null)
+            var elf = EnsureElf();
+            if (_sectionBytes == null)
             {
-                using FileStream f = new FileStream(path, FileMode.Open, FileAccess.Read);
-                f.Seek(SectionOffset, SeekOrigin.Begin);
-                byte[] buffer = new byte[SectionSize];
-                f.ReadAtLeast(buffer, (int)SectionSize);
-                SectionBytes = buffer;
+                _sectionBytes = new byte[SectionSize];
+                elf.ReadFromFile(_sectionBytes, (int)SectionOffset, (int)SectionSize);
             }
-            return SectionBytes;
+            return _sectionBytes;
+        }
+
+        private ElfInfo EnsureElf()
+        {
+            if (_elf == null)
+            {
+                throw new InvalidOperationException("Elf not set on section");
+            }
+            return _elf;
         }
     }
 }

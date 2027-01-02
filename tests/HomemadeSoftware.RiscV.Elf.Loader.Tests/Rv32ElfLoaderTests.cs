@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Text;
 using HomemadeSoftware.RiscV.Elf.Loader;
 using Xunit;
 
@@ -22,6 +24,11 @@ namespace HomemadeSoftware.RiscV.Elf.Loader.Tests
         // minimal.elf has two program headers at offset 52: RISCV_ATTRIBUTES, then LOAD
         private const int AttributesProgramHeaderTypeOffset = 52;
         private const int LoadProgramHeaderTypeOffset = 84;
+
+        // visitor.elf has three program headers at offset 52. The data LOAD segment is entry 2, at offset 116,
+        // so its p_memsz is at 116 + 20.
+        private const int VisitorDataSegmentMemorySizeOffset = 136;
+        private const UInt32 VisitorDataSegmentSizeInFile = 0x20;
 
         private const UInt16 ET_REL = 1;
         private const UInt16 EM_X86_64 = 62;
@@ -106,15 +113,17 @@ namespace HomemadeSoftware.RiscV.Elf.Loader.Tests
         }
 
         [Fact]
-        public void LoadFrom_CorrectElfFile_ReturnsOnlyLoadProgramHeaders()
+        public void LoadFrom_CorrectElfFile_ReturnsAllProgramHeadersInFileOrder()
         {
             var loader = new Rv32ElfLoader();
 
             var result = loader.LoadFrom(MinimalElfPath);
 
             Assert.Equal(MinimalElfPath, result.Path);
-            var programHeader = Assert.Single(result.ProgramHeaders);
-            Assert.Equal(ProgramHeaderType.Load, programHeader.Type);
+            Assert.Collection(
+                result.ProgramHeaders,
+                programHeader => Assert.Equal(ProgramHeaderType.RiscVAttributes, programHeader.Type),
+                programHeader => Assert.Equal(ProgramHeaderType.Load, programHeader.Type));
         }
 
         [Fact]
@@ -169,6 +178,54 @@ namespace HomemadeSoftware.RiscV.Elf.Loader.Tests
             AssertLoadFails(path, NoLoadProgramHeaderMessage);
         }
 
+        [Theory]
+        // visitor.elf has two LOAD segments: code at file offset 0x00, and the message in .data at file offset 0xA4
+        [InlineData(0, 0x00000000u, 0x00010000u, 0xA4u)]
+        [InlineData(1, 0x000000A4u, 0x000110A4u, 0x20u)]
+        public void EnsureProgramHeaderRead_LoadSegment_ReturnsSegmentBytesFromFile(int loadIndex, UInt32 expectedOffset, UInt32 expectedAddress, UInt32 expectedSize)
+        {
+            var loader = new Rv32ElfLoader();
+            var result = loader.LoadFrom(VisitorElfPath);
+
+            var loadSegment = result.ProgramHeaders.Where(ph => ph.Type == ProgramHeaderType.Load).ElementAt(loadIndex);
+            Assert.Equal(expectedOffset, loadSegment.FileOffset);
+            Assert.Equal(expectedAddress, loadSegment.VirtualAddress);
+            Assert.Equal(expectedSize, loadSegment.SizeInFile);
+
+            var bytes = loadSegment.EnsureProgramHeaderRead();
+
+            var fileBytes = File.ReadAllBytes(VisitorElfPath);
+            Assert.Equal(fileBytes.AsSpan((int)expectedOffset, (int)expectedSize).ToArray(), bytes);
+        }
+
+        [Fact]
+        public void EnsureProgramHeaderRead_DataLoadSegment_ContainsMessage()
+        {
+            var loader = new Rv32ElfLoader();
+            var result = loader.LoadFrom(VisitorElfPath);
+
+            var dataSegment = result.ProgramHeaders.Where(ph => ph.Type == ProgramHeaderType.Load).ElementAt(1);
+            var bytes = dataSegment.EnsureProgramHeaderRead();
+
+            Assert.Equal("Hello from the ELF visitor test\0", Encoding.ASCII.GetString(bytes));
+        }
+
+        [Fact]
+        public void EnsureProgramHeaderRead_MemorySizeLargerThanFileSize_FillsRestWithZeros()
+        {
+            // Raise the data segment's memory size from 0x20 to 0x40, as a .bss would
+            var path = CreateBrokenCopy(VisitorElfPath, bytes => WriteWord(bytes, VisitorDataSegmentMemorySizeOffset, VisitorDataSegmentSizeInFile * 2));
+            var loader = new Rv32ElfLoader();
+            var result = loader.LoadFrom(path);
+
+            var dataSegment = result.ProgramHeaders.Where(ph => ph.Type == ProgramHeaderType.Load).ElementAt(1);
+            var bytes = dataSegment.EnsureProgramHeaderRead();
+
+            Assert.Equal((int)VisitorDataSegmentSizeInFile * 2, bytes.Length);
+            Assert.Equal("Hello from the ELF visitor test\0", Encoding.ASCII.GetString(bytes, 0, (int)VisitorDataSegmentSizeInFile));
+            Assert.All(bytes.Skip((int)VisitorDataSegmentSizeInFile), b => Assert.Equal(0, b));
+        }
+
         public void Dispose()
         {
             Directory.Delete(_workingDirectory, recursive: true);
@@ -177,6 +234,8 @@ namespace HomemadeSoftware.RiscV.Elf.Loader.Tests
         #region Infrastructure
 
         private static string MinimalElfPath => Path.Combine(AppContext.BaseDirectory, "TestFiles", "minimal.elf");
+
+        private static string VisitorElfPath => Path.Combine(AppContext.BaseDirectory, "TestFiles", "visitor.elf");
 
         private string CreateBrokenCopy(Action<byte[]> breakBytes)
         {
@@ -189,7 +248,21 @@ namespace HomemadeSoftware.RiscV.Elf.Loader.Tests
 
         private string CreateBrokenCopy(Func<byte[], byte[]> breakBytes)
         {
-            var bytes = File.ReadAllBytes(MinimalElfPath);
+            return CreateBrokenCopy(MinimalElfPath, breakBytes);
+        }
+
+        private string CreateBrokenCopy(string sourcePath, Action<byte[]> breakBytes)
+        {
+            return CreateBrokenCopy(sourcePath, bytes =>
+            {
+                breakBytes(bytes);
+                return bytes;
+            });
+        }
+
+        private string CreateBrokenCopy(string sourcePath, Func<byte[], byte[]> breakBytes)
+        {
+            var bytes = File.ReadAllBytes(sourcePath);
             var path = Path.Combine(_workingDirectory, $"{Guid.NewGuid():N}.elf");
 
             File.WriteAllBytes(path, breakBytes(bytes));

@@ -19,5 +19,39 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
         public required UInt32 PhysicalAddress { get; init; }
 
 
+        private ElfInfo? _elf;
+
+        private byte[]? _programHeaderBytes;
+
+        public void SetElfInfo(ElfInfo elf)
+        {
+            _elf = elf;
+        }
+
+        public byte[] EnsureProgramHeaderRead()
+        {
+            if (Type != ProgramHeaderType.Load)
+            {
+                throw new ElfLoaderException("Cannot load a non-loadable program header");
+            }
+            var elf = EnsureElf();
+            if (_programHeaderBytes == null)
+            {
+                _programHeaderBytes = new byte[SizeInMemory];
+                elf.ReadFromFile(_programHeaderBytes, (int)FileOffset, (int)SizeInFile);
+            }
+            return _programHeaderBytes;
+        }
+
+
+        private ElfInfo EnsureElf()
+        {
+            if (_elf == null)
+            {
+                throw new InvalidOperationException("Elf not set on section");
+            }
+            return _elf;
+        }
+
     }
 }

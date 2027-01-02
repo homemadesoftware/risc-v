@@ -28,7 +28,8 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                         SectionHeaders = LoadSectionHeaders(f, header, path)
                     };
 
-                    elf.SectionHeaders.ToList().ForEach(sh => sh.ElfInfo = elf);
+                    elf.ProgramHeaders.ToList().ForEach(ph => ph.SetElfInfo(elf));
+                    elf.SectionHeaders.ToList().ForEach(sh => sh.SetElfInfo(elf));
 
                     return elf;
 
@@ -80,22 +81,19 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
                 f.ReadExactly(buffer, 0, Elf32ProgramHeader.ExpectedProgramHeaderSize);
                 Elf32ProgramHeader ph = MemoryMarshal.Read<Elf32ProgramHeader>(buffer);
 
-                if (ph.p_type == SupportedSegmentTypes.PT_LOAD)
+                ProgramHeaderInfo programHeaderInfo = new()
                 {
-                    ProgramHeaderInfo programHeaderInfo = new()
-                    {
-                        Type = (ProgramHeaderType)ph.p_type,
-                        FileOffset = ph.p_offset,
-                        VirtualAddress = ph.p_vaddr,
-                        PhysicalAddress = ph.p_paddr,
-                        SizeInFile = ph.p_filesz,
-                        SizeInMemory = ph.p_memsz
-                    };
-                    allProgramHeaders.Add(programHeaderInfo);
-                }
+                    Type = (ProgramHeaderType)ph.p_type,
+                    FileOffset = ph.p_offset,
+                    VirtualAddress = ph.p_vaddr,
+                    PhysicalAddress = ph.p_paddr,
+                    SizeInFile = ph.p_filesz,
+                    SizeInMemory = ph.p_memsz
+                };
+                allProgramHeaders.Add(programHeaderInfo);
             }
 
-            Assert(allProgramHeaders.Count > 0, path, "At least one LOAD program header must exist");
+            Assert(allProgramHeaders.Any(ph => ph.Type == ProgramHeaderType.Load), path, "At least one LOAD program header must exist");
 
             return allProgramHeaders.ToArray();
         }
@@ -115,7 +113,6 @@ namespace HomemadeSoftware.RiscV.Elf.Loader
 
                 SectionHeaderInfo sectionHeaderInfo = new()
                 {
-                    ElfInfo = null,
                     SectionNameIndex = sh.sh_name,
                     SectionType = (SectionHeaderType)sh.sh_type,
                     IsSectionNameTable = header.e_shstrndx != Elf32SectionHeader.SHN_UNDEF && i == header.e_shstrndx,
